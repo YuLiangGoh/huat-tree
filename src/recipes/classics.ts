@@ -31,6 +31,7 @@ export const classics: Recipe[] = [
   {
     id: 'lantern', name: 'Red lantern', zh: '灯笼', blessing: 'joy',
     meaning: 'Hung in pairs to light the way home for the reunion dinner.',
+    zhName: '红灯笼', zhMeaning: '成双挂在门口，给赶回家吃团圆饭的人照路。',
     tags: ['lantern', 'lamp', 'light', '灯', '燈籠', '灯笼', '宫灯'],
     colors: { main: RED, trim: GOLD },
     parts: [
@@ -43,6 +44,7 @@ export const classics: Recipe[] = [
   {
     id: 'fu', name: 'Upside-down Fu', zh: '倒福', blessing: 'fortune',
     meaning: '福 hung upside down (倒) sounds like “fortune has arrived” (到).',
+    zhName: '倒福', zhMeaning: '“福”字倒着贴，就是“福到了”。',
     tags: ['fu', 'fortune', 'luck', 'lucky', 'blessing', 'diamond', 'fook', 'hock', '福', '倒福', '福字'],
     colors: { main: RED, trim: GOLD },
     parts: [
@@ -55,6 +57,7 @@ export const classics: Recipe[] = [
   {
     id: 'ingot', name: 'Gold ingot', zh: '元宝', blessing: 'wealth',
     meaning: 'The boat-shaped yuanbao of old money. Dumplings are folded to match it.',
+    zhName: '金元宝', zhMeaning: '从前的真金白银。过年的饺子，就是照着它的样子捏的。',
     tags: ['ingot', 'gold ingot', 'yuanbao', 'sycee', '元宝', '金元宝'],
     colors: { main: '#e9ad33', trim: '#f6cf6a', accent: RED },
     parts: [
@@ -68,6 +71,7 @@ export const classics: Recipe[] = [
   {
     id: 'angpow', name: 'Ang pow', zh: '红包', blessing: 'wealth',
     meaning: 'The red packet: give it with both hands, and never open it in front of the giver.',
+    zhName: '红包', zhMeaning: '双手递，双手接，别当着人家的面拆。',
     tags: ['ang pow', 'angpow', 'ang pao', 'angbao', 'hongbao', 'red packet', 'red envelope', 'lai see', 'packet', 'envelope', '红包', '利是'],
     colors: { main: RED, trim: GOLD, dark: '#a50f18' },
     parts: [
@@ -84,6 +88,7 @@ export const classics: Recipe[] = [
   {
     id: 'firecrackers', name: 'Firecrackers', zh: '鞭炮', blessing: 'joy',
     meaning: 'Noise to scare off Nian the beast, and red paper left on the ground for luck.',
+    zhName: '鞭炮', zhMeaning: '噼里啪啦吓跑年兽，留下一地红纸，叫“满堂红”。',
     tags: ['firecracker', 'firecrackers', 'cracker', 'crackers', 'bang', '鞭炮', '炮仗', '爆竹'],
     colors: { main: RED, trim: GOLD, accent: LEAF },
     parts: [
@@ -104,6 +109,7 @@ export const classics: Recipe[] = [
   {
     id: 'koi', name: 'Leaping koi', zh: '年年有余', blessing: 'prosperity',
     meaning: 'Fish (鱼) sounds like surplus (余): may every year end with some to spare.',
+    zhName: '锦鲤', zhMeaning: '“鱼”谐音“余”，年年有余，岁岁宽裕。',
     tags: ['koi', 'fish', 'carp', 'surplus', 'abundance', '鱼', '魚', '鲤鱼', '锦鲤', '年年有余'],
     colors: { main: '#e4421c', light: '#fff1de', trim: GOLD, dark: INK },
     parts: [
@@ -123,6 +129,7 @@ export const classics: Recipe[] = [
   {
     id: 'mandarin', name: 'Mandarin orange', zh: '大吉', blessing: 'fortune',
     meaning: 'Always exchanged as a pair. 橘 sounds close to 吉, good luck.',
+    zhName: '大桔', zhMeaning: '拜年要成双地带。“桔”谐音“吉”，大桔就是大吉。',
     tags: ['mandarin', 'orange', 'tangerine', 'kumquat', 'kam', 'citrus', '橘', '桔', '柑', '橙', '大吉'],
     colors: { main: '#f28a12', accent: LEAF, trim: GOLD, red: RED },
     parts: [
@@ -138,6 +145,7 @@ export const classics: Recipe[] = [
   {
     id: 'pineapple', name: 'Ong lai pineapple', zh: '旺来', blessing: 'prosperity',
     meaning: 'Ong lai in Hokkien, “prosperity comes”. Rolled through the door of a new home.',
+    zhName: '旺来黄梨', zhMeaning: '福建话的黄梨叫“旺来”。搬新家，先滚一个进门。',
     tags: ['pineapple', 'ong lai', 'onglai', '旺来', '凤梨', '黄梨', '菠萝'],
     colors: { main: '#eeb021', accent: LEAF, red: RED, trim: GOLD },
     parts: [
@@ -152,6 +160,7 @@ export const classics: Recipe[] = [
   {
     id: 'knot', name: 'Endless knot', zh: '中国结', blessing: 'longevity',
     meaning: 'One cord with no beginning and no end, tied for long life.',
+    zhName: '中国结', zhMeaning: '一根绳子编到底，没有头也没有尾，寓意长长久久。',
     tags: ['knot', 'chinese knot', 'endless', 'macrame', '中国结', '盘长', '结'],
     colors: { main: RED, trim: GOLD, accent: '#1f8a70' },
     parts: [
@@ -167,6 +176,7 @@ export const classics: Recipe[] = [
   {
     id: 'coin', name: 'Lucky coin', zh: '铜钱', blessing: 'wealth',
     meaning: 'Round heaven, square earth, and 招财进宝: “bring in wealth and treasure”.',
+    zhName: '招财铜钱', zhMeaning: '外圆内方，天圆地方，四面写着“招财进宝”。',
     tags: ['coin', 'cash', 'coins', '铜钱', '钱', '金币', '招财进宝'],
     colors: { main: '#dca032', trim: '#f4cb66', accent: RED },
     parts: [
@@ -182,6 +192,7 @@ export const classics: Recipe[] = [
   {
     id: 'gourd', name: 'Hulu gourd', zh: '葫芦', blessing: 'longevity',
     meaning: 'Hulu sounds like 福禄, fortune and rank. Immortals keep their medicine in it.',
+    zhName: '葫芦', zhMeaning: '“葫芦”谐音“福禄”，神仙的仙丹也装在里面。',
     tags: ['gourd', 'hulu', 'calabash', 'bottle', '葫芦', '福禄'],
     colors: { main: '#c8a13a', accent: LEAF, red: RED, trim: GOLD },
     parts: [
@@ -195,6 +206,7 @@ export const classics: Recipe[] = [
   {
     id: 'lion', name: 'Lion dance head', zh: '醒狮', blessing: 'joy',
     meaning: 'The southern lion eats the greens, spits out luck, and wakes up the street.',
+    zhName: '醒狮头', zhMeaning: '南狮采青，吐出好运，把整条街都叫醒。',
     tags: ['lion', 'lion dance', 'lion head', '狮', '狮子', '醒狮', '舞狮'],
     colors: { main: RED, trim: GOLD, light: '#fffaf0', accent: '#16845b', dark: INK },
     parts: [
@@ -228,6 +240,7 @@ export const classics: Recipe[] = [
   {
     id: 'drum', name: 'Festival drum', zh: '大鼓', blessing: 'joy',
     meaning: 'The heartbeat of the lion dance. Beaten hard to chase the old year out.',
+    zhName: '大鼓', zhMeaning: '舞狮的心跳。越敲越响，把旧年赶出门。',
     tags: ['drum', 'drums', '鼓', '大鼓'],
     colors: { main: RED, trim: GOLD, light: '#f7e7c8' },
     parts: [
@@ -242,6 +255,7 @@ export const classics: Recipe[] = [
   {
     id: 'fan', name: 'Folding fan', zh: '折扇', blessing: 'fortune',
     meaning: 'Fan (扇) sounds like 善, kindness: open it and goodwill spreads.',
+    zhName: '折扇', zhMeaning: '“扇”谐音“善”，一打开，善意就散开了。',
     tags: ['fan', '扇', '扇子', '折扇'],
     colors: { main: RED, trim: GOLD, dark: '#4c2415' },
     parts: [
@@ -256,6 +270,7 @@ export const classics: Recipe[] = [
   {
     id: 'plum', name: 'Plum blossom', zh: '梅花', blessing: 'longevity',
     meaning: 'Blooms in the snow before anything else dares. Five petals, five blessings.',
+    zhName: '梅花', zhMeaning: '冒着雪第一个开。五片花瓣，正好五福。',
     tags: ['plum', 'blossom', 'flower', 'cherry', 'peach blossom', '梅', '梅花', '桃花', '花'],
     colors: { main: '#ee6a8d', light: '#ffd3dc', trim: GOLD, dark: '#b3244f' },
     parts: [
@@ -269,6 +284,7 @@ export const classics: Recipe[] = [
   {
     id: 'cloud', name: 'Lucky cloud', zh: '祥云', blessing: 'fortune',
     meaning: 'What immortals ride. A cloud on the tree means good news on its way.',
+    zhName: '祥云', zhMeaning: '神仙的座驾。树上飘来一朵，好消息就在路上。',
     tags: ['cloud', 'clouds', '云', '雲', '祥云'],
     colors: { main: '#f4f0e6', trim: GOLD },
     parts: [
@@ -283,6 +299,7 @@ export const classics: Recipe[] = [
   {
     id: 'dumpling', name: 'Smiling dumpling', zh: '饺子', blessing: 'wealth',
     meaning: 'Folded at midnight like little ingots. One in the batch hides a coin.',
+    zhName: '笑脸饺子', zhMeaning: '除夕夜里捏的小元宝，其中一个藏着硬币。',
     tags: ['dumpling', 'dumplings', 'jiaozi', 'gyoza', '饺子', '水饺'],
     colors: { main: '#fbeed3', light: '#f3dcb0', dark: INK, blush: '#f3998b' },
     parts: [
@@ -300,6 +317,7 @@ export const classics: Recipe[] = [
   {
     id: 'tangyuan', name: 'Tangyuan bowl', zh: '汤圆', blessing: 'joy',
     meaning: 'Round dumplings for a round table: everyone home, nobody missing.',
+    zhName: '汤圆', zhMeaning: '圆圆的汤圆，圆圆的桌，一家人一个都不少。',
     tags: ['tangyuan', 'tang yuan', 'glutinous', 'bowl', 'rice ball', '汤圆', '元宵', '碗'],
     colors: { main: '#f6f3ea', blue: '#1f4fa8', pink: '#f7a1b0', light: '#fffdf6', green: '#a9cf8c', dark: INK, soup: '#e9c98b' },
     parts: [
@@ -316,6 +334,7 @@ export const classics: Recipe[] = [
   {
     id: 'teapot', name: 'Double-joy teapot', zh: '茶壶', blessing: 'joy',
     meaning: 'Tea for the elders first, then ang pow for the young.',
+    zhName: '双喜茶壶', zhMeaning: '先给长辈敬茶，再轮到小辈领红包。',
     tags: ['teapot', 'tea', 'pot', '茶', '茶壶', '囍'],
     colors: { main: RED, trim: GOLD },
     parts: [
@@ -329,6 +348,7 @@ export const classics: Recipe[] = [
   {
     id: 'mahjong', name: 'Fa cai tile', zh: '發', blessing: 'wealth',
     meaning: '發, get rich. The tile everyone is waiting for at 2 a.m. on New Year’s Eve.',
+    zhName: '发财牌', zhMeaning: '發！除夕凌晨两点，全桌人都在等的那一张。',
     tags: ['mahjong', 'tile', 'facai', 'fa cai', 'huat', '麻将', '麻將', '發', '发财', '發財'],
     colors: { main: '#fbf6e8', accent: '#0f7d4f' },
     parts: [
@@ -340,6 +360,7 @@ export const classics: Recipe[] = [
   {
     id: 'niangao', name: 'Nian gao', zh: '年糕', blessing: 'prosperity',
     meaning: '年高, higher every year. Also keeps the Kitchen God’s mouth stuck shut.',
+    zhName: '年糕', zhMeaning: '年年高升。听说还能粘住灶神爷的嘴。',
     tags: ['niangao', 'nian gao', 'rice cake', 'cake', 'kuih', '年糕', '糕'],
     colors: { main: '#a5521c', accent: '#3f8a3f', red: RED, trim: GOLD },
     parts: [
@@ -352,6 +373,7 @@ export const classics: Recipe[] = [
   {
     id: 'tart', name: 'Pineapple tart', zh: '黄梨挞', blessing: 'prosperity',
     meaning: 'The Singapore and Malaysia New Year cookie. Nobody has ever eaten just one.',
+    zhName: '黄梨挞', zhMeaning: '新马过年必备的饼，从来没有人只吃一个。',
     tags: ['tart', 'pineapple tart', 'cookie', 'biscuit', '黄梨挞', '凤梨酥', '饼'],
     colors: { main: '#f3c777', accent: '#e8901c', dark: '#c26a12' },
     parts: [
@@ -367,6 +389,7 @@ export const classics: Recipe[] = [
   {
     id: 'caishen', name: 'God of Wealth', zh: '财神', blessing: 'wealth',
     meaning: 'Opens the door on the fifth day. Best to be home when he does.',
+    zhName: '财神爷', zhMeaning: '大年初五来敲门，那天最好在家。',
     tags: ['god of wealth', 'caishen', 'cai shen', 'choy san', 'god', '财神', '財神', '财神爷'],
     colors: { main: RED, trim: GOLD, skin: '#ffd9b8', dark: INK, blush: '#f3998b' },
     parts: [
@@ -402,6 +425,7 @@ export function plaque(text: string): Recipe {
   return {
     id: `plaque-${text}`, name: `“${text}” plaque`, zh: text, blessing: 'fortune',
     meaning: 'Made from your own words, cut from brush calligraphy.',
+    zhName: `“${text}”字牌`, zhMeaning: '你自己的话，用毛笔字刻出来。',
     colors: { main: RED, trim: GOLD }, parts: [...parts, ...(round ? tassel(-24, 13) : [])],
   };
 }

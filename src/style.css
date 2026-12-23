@@ -17,6 +17,10 @@ button:disabled { cursor: default; opacity: .45; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Chinese headings in the same Song type as the calendar; everything smaller in the system's own sans. */
+:root:lang(zh) { --sans: 'Archivo Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif; line-break: strict; }
+:lang(zh) :is(h2, h3, .maker form label, .tabs button, .caption b) { font-family: var(--serif); font-weight: 900; }
+
 /* ---------- Stage ---------- */
 #stage { position: fixed; inset: 0; }
 #view { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
@@ -27,6 +31,7 @@ button:disabled { cursor: default; opacity: .45; }
 #overlay { position: absolute; inset: 0 calc(var(--w) + var(--gap)) 0 0; pointer-events: none; transition: right .6s cubic-bezier(.2, .8, .2, 1); }
 #overlay > * { pointer-events: auto; }
 .cinema #overlay { right: 0; }
+.lang { position: absolute; left: 22px; top: 20px; min-width: 64px; min-height: 38px; padding: 0 16px; border-radius: 99px; background: var(--paper); font-weight: 700; box-shadow: 0 2px 10px rgb(40 10 5 / .2); } .lang:hover { background: #fff; } .cinema .lang, .bench .lang { visibility: hidden; }
 .dock { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; display: flex; align-items: center; gap: 10px; }
 .round { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); box-shadow: 0 2px 10px rgb(40 10 5 / .2); transition: transform .15s, background .15s; }
 .round:hover:enabled { background: #fff; } .round:active:enabled { transform: scale(.94); }
@@ -41,7 +46,7 @@ button:disabled { cursor: default; opacity: .45; }
 .printing .layers { display: flex; }
 .bench .dock > :not(:last-child) { display: none; }
 .cinema .dock > :not(:last-child) { visibility: hidden; }
-.gift { padding: 12px 20px 14px; background: #dcebdd; } .gift p { font-weight: 800; margin-bottom: 8px; } .gift > div { display: flex; flex-wrap: wrap; gap: 7px; } .gift .chip { background: var(--paper); }
+.gift { padding: 12px 20px 14px; background: #dcebdd; } .gift p { font-weight: 800; margin-bottom: 8px; } .gift > div { display: flex; flex-wrap: wrap; gap: 7px; } .gift .chip, .maker [role='status'] .chip { background: var(--paper); }
 .fail { position: absolute; inset: auto 24px 40%; padding: 20px; background: var(--paper); border-radius: 8px; }
 #toast { position: fixed; z-index: 30; left: calc((100vw - var(--w) - var(--gap)) / 2); top: 22px; translate: -50% -90px; display: flex; align-items: center; gap: 14px; padding: 11px 18px; max-width: min(92vw, 520px); border-radius: 10px; background: var(--ink); color: #fff6e6; font-weight: 500; transition: translate .35s cubic-bezier(.2, .9, .3, 1.1), visibility .35s; visibility: hidden; }
 #toast.on { translate: -50% 0; visibility: visible; }
@@ -150,6 +155,6 @@ input[type='range']::-webkit-slider-thumb { appearance: none; width: 24px; heigh
   .binding { display: none; } #overlay, .cinema #overlay { inset: 0 0 50dvh; transition: bottom .35s; } .low #overlay { bottom: 128px; } .cinema #overlay { bottom: 0; }
   .numeral { font-size: 96px; } .numeral.n3 { font-size: 80px; } .column { font-size: 14px; } .stamp { width: 60px; height: 60px; } .stamp b { font-size: 24px; } .face { padding-top: 14px; } .caption { padding-bottom: 12px; }
   .dock { bottom: 10px; gap: 8px; } .round { width: 44px; height: 44px; } .huat { width: 68px; height: 68px; margin: 0 2px; } .huat span { font-size: 34px; } .huat b { font-size: 11px; }
-  .hint { bottom: 90px; font-size: 13px; } .layers { bottom: 74px; } .mark { left: 16px; top: 12px; bottom: auto; color: var(--red); text-shadow: none; } .night .mark, .bench .mark { color: #fff3dc; text-shadow: 0 1px 10px rgb(30 15 5 / .7); } .mark span { font-size: 30px; } .mark b { font-size: 12.5px; } #toast { left: 50%; top: 12px; }
+  .lang { left: auto; right: 12px; top: 12px; min-height: 44px; } .hint { bottom: 90px; font-size: 13px; } .layers { bottom: 74px; } .mark { left: 16px; top: 12px; bottom: auto; color: var(--red); text-shadow: none; } .night .mark, .bench .mark { color: #fff3dc; text-shadow: 0 1px 10px rgb(30 15 5 / .7); } .mark span { font-size: 30px; } .mark b { font-size: 12.5px; } #toast { left: 50%; top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; transition-delay: 0s !important; } }

@@ -3,18 +3,18 @@ import * as THREE from 'three';
 import type { MeshData } from '../sdf/types';
 
 export type FinishId = 'silk' | 'lacquer' | 'porcelain' | 'gold' | 'jade' | 'glow';
-export const FINISHES: { id: FinishId; name: string; zh: string; note: string }[] = [
-  { id: 'lacquer', name: 'Lacquer', zh: '漆', note: 'Deep gloss, like a temple door' },
-  { id: 'porcelain', name: 'Porcelain', zh: '瓷', note: 'Pale glaze, soft highlights' },
-  { id: 'silk', name: 'Silk PLA', zh: '丝', note: 'How it looks off a printer, layer lines and all' },
-  { id: 'gold', name: 'Gold leaf', zh: '金', note: 'Gilded all over' },
-  { id: 'jade', name: 'Jade', zh: '玉', note: 'Cool green stone' },
-  { id: 'glow', name: 'Lit', zh: '灯', note: 'A fairy light inside' },
+export const FINISHES: { id: FinishId; name: string; zh: string; zhName: string; note: string; zhNote: string }[] = [
+  { id: 'lacquer', name: 'Lacquer', zh: '漆', zhName: '大漆', note: 'Deep gloss, like a temple door', zhNote: '像庙门一样油亮' },
+  { id: 'porcelain', name: 'Porcelain', zh: '瓷', zhName: '瓷器', note: 'Pale glaze, soft highlights', zhNote: '釉色淡雅，光泽柔和' },
+  { id: 'silk', name: 'Silk PLA', zh: '丝', zhName: '丝绸 PLA', note: 'How it looks off a printer, layer lines and all', zhNote: '刚打印出来的样子，层纹都看得见' },
+  { id: 'gold', name: 'Gold leaf', zh: '金', zhName: '金箔', note: 'Gilded all over', zhNote: '通体贴金' },
+  { id: 'jade', name: 'Jade', zh: '玉', zhName: '玉石', note: 'Cool green stone', zhNote: '清凉的绿玉' },
+  { id: 'glow', name: 'Lit', zh: '灯', zhName: '点灯', note: 'A fairy light inside', zhNote: '里面放一颗小灯' },
 ];
 
 export type Colorway = 'original' | 'vermilion' | 'kumquat' | 'cobalt' | 'peach' | 'ink';
 export const COLORWAYS: { id: Colorway; name: string; zh: string; swatch: [string, string]; map?: Record<string, string> }[] = [
-  { id: 'original', name: 'Original', zh: '本色', swatch: ['#c9151e', '#2f7d3b'] },
+  { id: 'original', name: 'Original', zh: '原色', swatch: ['#c9151e', '#2f7d3b'] },
   { id: 'vermilion', name: 'Vermilion', zh: '朱红', swatch: ['#c9151e', '#e6ac3d'], map: { main: '#c9151e', trim: '#e6ac3d', accent: '#8e0d14' } },
   { id: 'kumquat', name: 'Kumquat', zh: '金桔', swatch: ['#f28a12', '#2f7d3b'], map: { main: '#f28a12', trim: '#ffd36b', accent: '#2f7d3b' } },
   { id: 'cobalt', name: 'Blue and white', zh: '青花', swatch: ['#1f4fa8', '#f4f6f8'], map: { main: '#f4f6f8', trim: '#1f4fa8', accent: '#3f74cf' } },

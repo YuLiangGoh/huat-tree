@@ -1,5 +1,7 @@
 # Huat Tree 發樹
 
+English | [简体中文](README.zh-CN.md)
+
 **Design a 3D Chinese New Year tree, then 3D-print every ornament on it.**
 
 ### [Open it in your browser →](https://yulianggoh.github.io/huat-tree/)
@@ -10,7 +12,7 @@ Free, no account, nothing to install. In Hokkien, *huat* 發 means to prosper. I
 
 ## What you can do
 
-**Dress a tree.** Pick a kumquat, plum blossom or pine. Hang lanterns, ang pow, koi, a lion head, pineapple tarts or any of the twelve zodiac animals. Drag them where you like.
+**Dress a tree.** Pick a kumquat, peach blossom or pussy willow. Hang lanterns, ang pow, koi, a lion head, pineapple tarts or any of the twelve zodiac animals. Drag them where you like.
 
 ![A kumquat tree with ornaments in front of a moon gate, beside an almanac page counting down to New Year](docs/tree.jpg)
 
@@ -31,6 +33,8 @@ Free, no account, nothing to install. In Hokkien, *huat* 發 means to prosper. I
 **Send it.** A link holds the whole tree. It opens as a red packet with your greeting inside. You can also save a postcard, or one zip with every ornament and a print list.
 
 **Press 發.** Turn the sound on first.
+
+**Read it in English or Simplified Chinese.** The page follows your browser's language, and a button in the corner switches. Add `?lang=zh` or `?lang=en` to a link to choose for someone else.
 
 ## The ornaments
 
@@ -92,6 +96,7 @@ npm run dev
 - **Lettering.** Characters are drawn with the brush font, turned into a distance field, and carved like any other shape.
 - **Print checks.** Open edges, loose pieces, thinnest wall, bed contact and overhangs are measured on the mesh you download.
 - **Dates.** New Year comes from the [Hong Kong Observatory's tables](https://www.hko.gov.hk/en/gts/time/conversion.htm) for 1930 to 2060. Chrome has a Chinese calendar built in, but it puts New Year 2027 on 7 February. It is the 6th: the new moon falls about four minutes before midnight in Beijing.
+- **Languages.** Each sentence in the code is written twice, side by side: `tr('Undo', '撤销')`. [`src/i18n.ts`](src/i18n.ts) picks one.
 - **Scene.** [`src/scene`](src/scene) is three.js. The trees, the wall, the porcelain, the lion and every sound are generated in code.
 
 </details>

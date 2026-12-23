@@ -10,7 +10,8 @@ An ornament is one JSON file. You don't need to write any code.
 Good ones have:
 
 - a `meaning` that says in one line why it belongs on a New Year tree
-- a `zh` name, and `tags` in both English and Chinese so people can find it
+- a short `zh` label, and `tags` in both English and Chinese so people can find it
+- a `zhName` and `zhMeaning`, the name and the line in Simplified Chinese. If you don't write Chinese, leave them out and say so in the pull request
 - a `blessing`: `fortune`, `prosperity`, `longevity`, `joy` or `wealth`
 - no part thinner than about 1.2 mm, so that it survives printing
 
@@ -28,5 +29,7 @@ npm test        # calendar, prompts, and every ornament's mesh
 ```
 
 `http://localhost:5173/dev/gallery.html` draws every ornament on one sheet. Add `?ids=lion,goat` to look at just a few.
+
+Every sentence people see is written in both languages, side by side: `tr('Undo', '撤销')`. Add `?lang=zh` to the address to check yours. Better wording in either language is welcome.
 
 If a date looks wrong to you, please include a source. The table follows the Hong Kong Observatory.

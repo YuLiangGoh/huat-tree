@@ -28,6 +28,7 @@ const pal = (main: string, light: string, extra: Record<string, string> = {}) =>
 export const zodiac: Recipe[] = [
   {
     id: 'rat', name: 'Rat', zh: '鼠', blessing: 'wealth', meaning: 'First across the river, on someone else’s back. Quick, thrifty, never short of grain.',
+    zhName: '小老鼠', zhMeaning: '搭着牛背第一个过河。机灵又会存粮，家里从不缺米。',
     tags: ['rat', 'mouse', 'mice', '鼠', '老鼠'], colors: pal('#9aa3ad', '#f3ece2'),
     parts: [
       ...body(), disc(8.6, 3.6, [15, 18.5, -1], 'main', { mirror: true, round: 1.4 }), disc(6, 4.6, [15, 18.5, -0.6], 'blush', { mirror: true, round: 1 }),
@@ -38,6 +39,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'ox', name: 'Ox', zh: '牛', blessing: 'prosperity', meaning: 'Steady and strong. 牛 is also slang for “brilliant”.',
+    zhName: '小牛', zhMeaning: '踏实，有力气。再说，“牛”本来就是厉害的意思。',
     tags: ['ox', 'cow', 'bull', 'buffalo', '牛'], colors: pal('#8a5432', '#f4dcc0', { horn: '#f4e6c8' }),
     parts: [
       ...body(), wire([[10, 17, 0], [18, 21, 1], [19, 30, 2]], 3, 'horn', { radii: [3.8, 3.2, 1.2], mirror: true }),
@@ -48,6 +50,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'tiger', name: 'Tiger', zh: '虎', blessing: 'fortune', meaning: 'King of the hill. Embroidered on baby shoes to keep trouble away.',
+    zhName: '小老虎', zhMeaning: '山中大王。绣在宝宝的虎头鞋上，挡灾保平安。',
     tags: ['tiger', '虎', '老虎'], colors: pal('#f08a24', '#fff4e2'),
     parts: [
       ...body(), ball(6.2, [13.6, 17.4, 0], 'main', { mirror: true }), egg([3.6, 3.6, 4], [13.6, 17.4, 4], 'light', { mirror: true }),
@@ -60,6 +63,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'rabbit', name: 'Rabbit', zh: '兔', blessing: 'longevity', meaning: 'Lives on the moon, pounding the medicine of long life.',
+    zhName: '小兔子', zhMeaning: '住在月亮上，天天捣长生不老药。',
     tags: ['rabbit', 'bunny', 'hare', '兔', '兔子'], colors: pal('#fdf7f0', '#ffffff'),
     parts: [
       ...body({ chest: 'main' }), egg([5, 14.5, 3.6], [7, 28, -1], 'main', { mirror: true, rot: [0, 0, -9], op: 'blend', k: 2 }), egg([2.8, 10.5, 2.4], [7, 28.4, 1.6], 'blush', { mirror: true, rot: [0, 0, -9] }),
@@ -69,6 +73,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'dragon', name: 'Dragon', zh: '龙', blessing: 'prosperity', meaning: 'Brings the rain and the good harvest. The only zodiac animal nobody has met.',
+    zhName: '小龙', zhMeaning: '管下雨，也管好收成。十二生肖里，只有它没人见过。',
     tags: ['dragon', '龙', '龍'], colors: pal('#1d9a6c', '#ffe9a8', { horn: '#f2c14e' }),
     parts: [
       ...body(), wire([[7, 18, -1], [10, 25, -2], [9, 32, -3]], 2, 'horn', { radii: [2.8, 2.2, 1.1], mirror: true }), rod([10, 25, -2], [16, 29, -2], 1.8, 1, 'horn', { mirror: true }),
@@ -83,6 +88,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'snake', name: 'Snake', zh: '蛇', blessing: 'longevity', meaning: 'The little dragon. Sheds its skin and starts the year new.',
+    zhName: '小蛇', zhMeaning: '人称“小龙”。蜕一层皮，新年从头来过。',
     tags: ['snake', 'serpent', '蛇'], colors: pal('#6cab3c', '#fbf1b5'),
     parts: [
       hoop(14, 6.4, [0, -22, 0], 'main'), hoop(10.4, 6, [0, -12.6, 0.4], 'main'), wire([[8, -10, 0], [4, -4, 0], [0, 3, 0]], 6, 'main', { op: 'blend', k: 3 }), cyl(9, 16, [0, -20, 0], 'main'),
@@ -96,6 +102,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'horse', name: 'Horse', zh: '马', blessing: 'prosperity', meaning: '马到成功: success the moment the horse arrives.',
+    zhName: '小马', zhMeaning: '马到成功：马一到，事就成。',
     tags: ['horse', 'pony', '马', '馬'], colors: pal('#a8602f', '#f8e3c6', { mane: '#3b2016' }),
     parts: [
       ...body({ feet: 'mane' }), egg([3.8, 7.6, 2.8], [10, 21.5, -1], 'main', { mirror: true, rot: [0, 0, -14] }), egg([2.1, 5.2, 2.4], [10, 21.6, 0.8], 'blush', { mirror: true, rot: [0, 0, -14] }),
@@ -108,6 +115,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'goat', name: 'Goat', zh: '羊', blessing: 'fortune', meaning: '2027’s own animal. 羊 is half of 祥, auspicious, and three goats open a lucky year.',
+    zhName: '小羊', zhMeaning: '2027 年的主角。“羊”通“祥”，三羊开泰，大吉大利。',
     tags: ['goat', 'sheep', 'ram', 'lamb', '羊', '山羊', '绵羊', '三羊开泰'], colors: pal('#fff6e6', '#ffffff', { horn: '#dba137', face: '#f7d3ae' }),
     parts: [
       ...body({ chest: 'main', feet: 'horn' }),
@@ -125,6 +133,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'monkey', name: 'Monkey', zh: '猴', blessing: 'joy', meaning: 'Clever, cheeky, and once stole the peaches of immortality.',
+    zhName: '小猴子', zhMeaning: '聪明又调皮，还偷吃过王母娘娘的蟠桃。',
     tags: ['monkey', 'ape', 'wukong', '猴', '猴子', '悟空'], colors: pal('#8c5a35', '#ffdfba'),
     parts: [
       ...body(), ball(6.4, [18.6, 6, -1], 'main', { mirror: true }), ball(4.4, [19.2, 6, 2.4], 'light', { mirror: true }),
@@ -137,6 +146,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'rooster', name: 'Rooster', zh: '鸡', blessing: 'fortune', meaning: '鸡 sounds like 吉. Up first, and makes sure everyone knows.',
+    zhName: '小公鸡', zhMeaning: '“鸡”谐音“吉”。起得最早，还要全世界都知道。',
     tags: ['rooster', 'chicken', 'cock', 'hen', 'bird', '鸡', '雞', '公鸡'], colors: pal('#fffaf0', '#ffffff', { comb: '#d81e27', beak: '#f2a21b', teal: '#12766a' }),
     parts: [
       ...body({ chest: 'main', hold: false, feet: 'beak' }),
@@ -150,6 +160,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'dog', name: 'Dog', zh: '狗', blessing: 'joy', meaning: '旺旺, says the dog, which happens to mean “prosper, prosper”.',
+    zhName: '小狗', zhMeaning: '一开口就是“旺旺”，句句吉利。',
     tags: ['dog', 'puppy', 'shiba', 'corgi', '狗', '旺旺'], colors: pal('#e0a052', '#fff6e6', { patch: '#8b5326' }),
     parts: [
       ...body(), egg([5, 10.4, 3.4], [17, 8.6, 2], 'patch', { mirror: true, rot: [0, -20, 15] }),
@@ -160,6 +171,7 @@ export const zodiac: Recipe[] = [
   },
   {
     id: 'pig', name: 'Pig', zh: '猪', blessing: 'wealth', meaning: 'Last to the party, best fed. A full pig is a full house.',
+    zhName: '小猪', zhMeaning: '最后一个到，吃得最饱。肥猪拱门，福气进屋。',
     tags: ['pig', 'piggy', 'boar', 'piglet', '猪', '豬'], colors: pal('#f7b2b6', '#ffd9da', { snout: '#ef8a93' }),
     parts: [
       ...body(), cutout([[-5, 0], [5, 0], [1.4, 10]], 3.4, [12.4, 15, 1], 'main', { mirror: true, rot: [16, 0, -30], round: 1.4, smooth: false }), cutout([[-2.6, 1], [2.6, 1], [0.8, 7]], 3.4, [12.6, 15.4, 2.6], 'snout', { mirror: true, rot: [16, 0, -30], round: 0.8, smooth: false }),

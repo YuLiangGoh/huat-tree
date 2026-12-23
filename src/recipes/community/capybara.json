@@ -3,6 +3,8 @@
   "name": "Hot spring capybara",
   "zh": "水豚",
   "meaning": "Nothing bothers it, not even relatives asking when you will marry.",
+  "zhName": "泡汤水豚",
+  "zhMeaning": "什么都不放在心上，连亲戚催婚也一样。",
   "blessing": "joy",
   "tags": ["capybara", "hot spring", "onsen", "水豚", "卡皮巴拉"],
   "colors": { "main": "#a9713f", "wood": "#c98f52", "trim": "#e6ac3d", "water": "#8fd0d8", "orange": "#f28a12", "leaf": "#2f7d3b", "red": "#c9151e", "dark": "#2a1a14" },

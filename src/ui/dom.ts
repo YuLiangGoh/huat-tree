@@ -1,5 +1,5 @@
 /** Small DOM helpers. Text always goes in as text, never as HTML. */
-type Child = Node | string | number | false | null | undefined | Child[];
+export type Child = Node | string | number | false | null | undefined | Child[];
 type Props = Record<string, unknown>;
 
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = {}, ...kids: Child[]): HTMLElementTagNameMap[K] {

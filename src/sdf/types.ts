@@ -91,6 +91,9 @@ export interface Recipe {
   zh: string;
   /** One line: why it belongs on a New Year tree. */
   meaning: string;
+  /** The same two in Chinese: a full name for lists and sentences, where `zh` is only a short label. */
+  zhName?: string;
+  zhMeaning?: string;
   blessing: Blessing;
   colors: Record<string, string>;
   parts: Part[];

@@ -45,7 +45,8 @@ export function lunarText(date: Date): string {
   return `${l.leap ? '闰' : ''}${MONTHS[l.month - 1]}月${day}`;
 }
 
-export const FEST: Record<number, [string, string]> = {
-  [-8]: ['小年', 'Send off the Kitchen God'], [-1]: ['除夕', 'Reunion dinner tonight'], [0]: ['初一', 'Happy New Year'], [1]: ['初二', 'Visit the wife’s family'], [2]: ['初三', 'Stay home, avoid quarrels'],
-  [4]: ['初五', 'Welcome the God of Wealth'], [6]: ['人日', 'Everyone’s birthday: toss yusheng'], [7]: ['初八', 'Back to work, lions at the door'], [8]: ['初九', 'Jade Emperor’s birthday'], [14]: ['元宵', 'Lantern Festival'],
+/** Days from New Year: name, what happens in English, and in Chinese. */
+export const FEST: Record<number, [string, string, string]> = {
+  [-1]: ['除夕', 'Reunion dinner tonight', '今天是除夕，今晚吃团圆饭'], [0]: ['初一', 'Happy New Year', '新年好！'], [1]: ['初二', 'Visit the wife’s family', '回娘家'], [2]: ['初三', 'Stay home, avoid quarrels', '赤口，少出门少拌嘴'],
+  [4]: ['初五', 'Welcome the God of Wealth', '迎财神'], [6]: ['人日', 'Everyone’s birthday: toss yusheng', '人日，人人过生日，捞鱼生'], [7]: ['初八', 'Back to work, lions at the door', '开工大吉，醒狮上门'], [8]: ['初九', 'Jade Emperor’s birthday', '拜天公'], [14]: ['元宵', 'Lantern Festival', '元宵节，赏灯吃汤圆'],
 };

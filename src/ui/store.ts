@@ -20,7 +20,7 @@ export function today(): Date {
 }
 export function thisYear() {
   const now = today(), s = season(now), i = animalIndex(s.date.y), name = byId.get(ZODIAC[i])!.name, clash = (i + 6) % 12;
-  return { now, civil: civil(now), ...s, ganzhi: ganzhi(s.date.y), zh: byId.get(ZODIAC[i])!.zh, id: ZODIAC[i] as string, name, clashId: ZODIAC[clash] as string, clashName: byId.get(ZODIAC[clash])!.name };
+  return { now, civil: civil(now), ...s, ganzhi: ganzhi(s.date.y), zh: byId.get(ZODIAC[i])!.zh, id: ZODIAC[i] as string, name, clashId: ZODIAC[clash] as string, clashName: byId.get(ZODIAC[clash])!.name, clashZh: byId.get(ZODIAC[clash])!.zh };
 }
 
 const shapes = new WeakMap<Recipe, number>();
@@ -60,11 +60,13 @@ export class Store {
   /** A change that is not worth an undo step. */
   set(patch: Partial<TreeState>) {
     this.state = { ...this.state, ...patch };
-    clearTimeout(this.timer); this.timer = window.setTimeout(() => this.persist(this.state), 350);
+    clearTimeout(this.timer); this.timer = window.setTimeout(() => this.flush(), 350);
     this.emit();
   }
+  /** Saves now if a change is still waiting to be saved. */
+  flush() { if (!this.timer) return; clearTimeout(this.timer); this.timer = 0; this.persist(this.state); }
   /** Shows a tree without saving it over the visitor's own. */
-  replace(s: TreeState) { clearTimeout(this.timer); this.state = this.withMine(s); this.past = []; this.selected = null; this.emit(); }
+  replace(s: TreeState) { clearTimeout(this.timer); this.timer = 0; this.state = this.withMine(s); this.past = []; this.selected = null; this.emit(); }
   undo() { const p = this.past.pop(); if (!p) return; this.group = ''; if (this.selected && !p.hung.some((h) => h.id === this.selected)) this.selected = null; this.set({ ...p, custom: this.state.custom }); }
 
   find = (id: string | null) => this.state.hung.find((h) => h.id === id);

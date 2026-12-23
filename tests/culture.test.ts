@@ -4,7 +4,7 @@ import { lights, lucky, luckyUp, ornamentTarget, read, unlucky } from '../src/cu
 import { byId, zodiac } from '../src/recipes';
 import { hang, starter } from '../src/state';
 
-const goat = { id: 'goat', name: 'Goat', clashId: 'ox', clashName: 'Ox' };
+const goat = { id: 'goat', name: 'Goat', zh: '羊', clashId: 'ox', clashName: 'Ox', clashZh: '牛' };
 
 describe('calendar', () => {
   // Published dates, not computed ones.

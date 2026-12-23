@@ -1,18 +1,20 @@
 /** The tear-off calendar page: days to New Year, and what the almanac makes of your tree. */
 import { FEST, lunarText } from '../culture/lunar';
 import { read } from '../culture/luck';
+import { locale, tr } from '../i18n';
 import { button, fill, h, zh } from './dom';
 import { thisYear, type Store } from './store';
 
-const fmt = (o: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat('en-GB', o).format(d);
+const fmt = (o: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat(locale(), o).format(d);
 
 export function almanac(store: Store) {
-  const y = thisYear(), ny = new Date(y.date.y, y.date.m - 1, y.date.d, 12), fest = FEST[-y.days], inSeason = y.days <= 0;
+  const y = thisYear(), dayOf = (day: number) => new Date(y.date.y, y.date.m - 1, y.date.d + day - 1, 12), ny = new Date(y.date.y, y.date.m - 1, y.date.d, 12), fest = FEST[-y.days], inSeason = y.days <= 0;
   const big = inSeason ? 1 - y.days : y.days;
+  const event = fest && h('span', {}, tr<Node | string>(zh(fest[0]), ''), tr(` ${fest[1]}`, fest[2]));
   const caption = inSeason
-    ? [h('b', {}, `Day ${big} of the new year`), fest ? h('span', {}, zh(fest[0]), ` ${fest[1]}`) : h('span', {}, 'Lanterns stay up until day 15')]
-    : [h('b', {}, big === 1 ? 'day to New Year' : 'days to New Year'), h('span', {}, fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, ny))];
-  const score = h('b', {}), stamp = h('div', { class: 'stamp', role: 'img' }, score, h('span', {}, 'of 88'));
+    ? [h('b', {}, tr(`Day ${big} of the new year`, `${big > 10 ? '正月' : '大年'}${lunarText(dayOf(big)).slice(-2)}`)), event ?? h('span', {}, tr('Lanterns stay up until day 15', '灯笼挂到正月十五'))]
+    : [h('b', {}, tr(big === 1 ? 'day to New Year' : 'days to New Year', '天后就是春节')), event ?? h('span', {}, fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, ny))];
+  const score = h('b', {}), stamp = h('div', { class: 'stamp', role: 'img' }, score, h('span', {}, tr('of 88', '满分88')));
   const good = h('ul', {}), bad = h('ul', {});
   let last = -1;
 
@@ -26,19 +28,19 @@ export function almanac(store: Store) {
       stamp),
     h('p', { class: 'caption' }, caption),
     h('div', { class: 'yiji' },
-      h('section', { class: 'yi' }, h('h2', {}, zh('宜'), h('small', {}, 'In favour')), good),
-      h('section', { class: 'ji' }, h('h2', {}, zh('忌'), h('small', {}, 'Fix these')), bad)));
+      h('section', { class: 'yi' }, h('h2', {}, zh('宜'), h('small', {}, tr('In favour', '好兆头'))), good),
+      h('section', { class: 'ji' }, h('h2', {}, zh('忌'), h('small', {}, tr('Fix these', '要化解'))), bad)));
 
   const sync = () => {
     const r = read(store.state, store.get, y);
     score.textContent = String(r.score);
-    stamp.setAttribute('aria-label', `Huat score: ${r.score} out of 88`);
+    stamp.setAttribute('aria-label', tr(`Huat score: ${r.score} out of 88`, `发财指数：${r.score} 分，满分 88`));
     stamp.classList.toggle('full', r.score === 88);
     if (last >= 0 && r.score > last) { stamp.classList.remove('hit'); void stamp.offsetWidth; stamp.classList.add('hit'); }
     last = r.score;
-    fill(good, r.omens.filter((o) => o.good).slice(0, 4).map((o) => h('li', { title: o.why }, o.text)), !r.omens.some((o) => o.good) && h('li', { class: 'none' }, 'Nothing yet'));
+    fill(good, r.omens.filter((o) => o.good).slice(0, 4).map((o) => h('li', { title: o.why }, o.text)), !r.omens.some((o) => o.good) && h('li', { class: 'none' }, tr('Nothing yet', '暂时没有')));
     fill(bad, r.omens.filter((o) => !o.good).slice(0, 3).map((o) => h('li', {}, h('span', {}, o.text), h('small', {}, o.why), o.fix && button(o.fix.label, () => { const hung = store.fix(o.fix!); if (hung) store.select(null); }, { class: 'fix' }))),
-      !r.omens.some((o) => !o.good) && h('li', { class: 'none' }, 'Nothing to avoid. Full marks.'));
+      !r.omens.some((o) => !o.good) && h('li', { class: 'none' }, tr('Nothing to avoid. Full marks.', '百无禁忌，满分！')));
   };
   sync();
   return { el, sync };

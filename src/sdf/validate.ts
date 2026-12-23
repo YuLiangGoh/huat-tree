@@ -1,4 +1,5 @@
 /** Checks recipes that come from links, files or a language model before they reach the mesher. */
+import { tr } from '../i18n';
 import type { Blessing, Op, Part, Recipe, ShapeName, Vec2, Vec3 } from './types';
 
 const SHAPES: ShapeName[] = ['sphere', 'ellipsoid', 'box', 'cylinder', 'cone', 'capsule', 'torus', 'lathe', 'extrude', 'tube', 'text', 'fan', 'group'];
@@ -21,10 +22,10 @@ export function validateRecipe(input: unknown): { recipe?: Recipe; errors: strin
   const word = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : undefined);
 
   const part = (p: unknown, where: string, depth: number): Part | undefined => {
-    if (++total > MAX_PARTS) { if (total === MAX_PARTS + 1) say(`Too many parts: the limit is ${MAX_PARTS}`); return; }
-    if (!obj(p)) return void say(`${where} is not an object`);
-    if (!SHAPES.includes(p.shape as ShapeName)) return void say(`${where}: unknown shape ${JSON.stringify(p.shape)}. Use one of ${SHAPES.join(', ')}`);
-    if (p.op !== undefined && !OPS.includes(p.op as Op)) return void say(`${where}: unknown op ${JSON.stringify(p.op)}. Use one of ${OPS.join(', ')}`);
+    if (++total > MAX_PARTS) { if (total === MAX_PARTS + 1) say(tr(`Too many parts: the limit is ${MAX_PARTS}`, `部件太多：最多 ${MAX_PARTS} 个`)); return; }
+    if (!obj(p)) return void say(tr(`${where} is not an object`, `${where} 不是对象`));
+    if (!SHAPES.includes(p.shape as ShapeName)) return void say(tr(`${where}: unknown shape ${JSON.stringify(p.shape)}. Use one of ${SHAPES.join(', ')}`, `${where}：没有 ${JSON.stringify(p.shape)} 这种形状，可用的有 ${SHAPES.join('、')}`));
+    if (p.op !== undefined && !OPS.includes(p.op as Op)) return void say(tr(`${where}: unknown op ${JSON.stringify(p.op)}. Use one of ${OPS.join(', ')}`, `${where}：没有 ${JSON.stringify(p.op)} 这种操作，可用的有 ${OPS.join('、')}`));
     const shape = p.shape as ShapeName, out: Part = { shape };
     if (p.op) out.op = p.op as Op;
     const col = word(p.color, 24); if (col) out.color = col;
@@ -42,17 +43,17 @@ export function validateRecipe(input: unknown): { recipe?: Recipe; errors: strin
     if (obj(p.ribs)) { const c = n(p.ribs.n, 2, 60), d = n(p.ribs.depth, 0, 4); if (c && d) out.ribs = { n: Math.round(c), depth: d }; }
     if (obj(p.knurl)) { const c = n(p.knurl.n, 2, 60), q = n(p.knurl.pitch, 1, 60), d = n(p.knurl.depth, 0, 4); if (c && q && d) out.knurl = { n: Math.round(c), pitch: q, depth: d }; }
     if (obj(p.scales)) { const s = n(p.scales.size, 1, 40), d = n(p.scales.depth, 0, 3); if (s && d) out.scales = { size: s, depth: d }; }
-    if (shape === 'group') { if (depth > 2) return void say(`${where}: groups are nested too deeply`); if (Array.isArray(p.parts)) out.parts = p.parts.flatMap((q, i) => part(q, `${where}.parts[${i}]`, depth + 1) ?? []); }
+    if (shape === 'group') { if (depth > 2) return void say(tr(`${where}: groups are nested too deeply`, `${where}：group 嵌套太深`)); if (Array.isArray(p.parts)) out.parts = p.parts.flatMap((q, i) => part(q, `${where}.parts[${i}]`, depth + 1) ?? []); }
     const missing = NEEDS[shape].filter((k) => out[k] === undefined);
-    if (missing.length) return void say(`${where} (${shape}) needs ${missing.join(', ')}`);
-    if (shape === 'extrude' && out.points!.length < 3) return void say(`${where} (extrude) needs at least 3 points`);
+    if (missing.length) return void say(tr(`${where} (${shape}) needs ${missing.join(', ')}`, `${where}（${shape}）缺少 ${missing.join('、')}`));
+    if (shape === 'extrude' && out.points!.length < 3) return void say(tr(`${where} (extrude) needs at least 3 points`, `${where}（extrude）至少要有 3 个点`));
     return out;
   };
 
-  if (!obj(input)) return { errors: ['The recipe is not a JSON object'] };
-  if (!Array.isArray(input.parts) || !input.parts.length) return { errors: ['The recipe has no "parts" list'] };
+  if (!obj(input)) return { errors: [tr('The recipe is not a JSON object', '配方不是 JSON 对象')] };
+  if (!Array.isArray(input.parts) || !input.parts.length) return { errors: [tr('The recipe has no "parts" list', '配方里没有 parts 列表')] };
   const parts = input.parts.flatMap((p, i) => part(p, `parts[${i}]`, 0) ?? []);
-  if (!parts.some((p) => !p.op || p.op === 'add' || p.op === 'blend')) say('Nothing solid: at least one part must use "add" or "blend"');
+  if (!parts.some((p) => !p.op || p.op === 'add' || p.op === 'blend')) say(tr('Nothing solid: at least one part must use "add" or "blend"', '没有实体：至少要有一个部件用 add 或 blend'));
   const colors: Record<string, string> = {};
   if (obj(input.colors)) for (const [k, v] of Object.entries(input.colors).slice(0, 16)) if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) colors[k.slice(0, 24)] = v;
   if (!Object.keys(colors).length) { colors.main = '#c9151e'; colors.trim = '#e6ac3d'; }
@@ -65,6 +66,7 @@ export function validateRecipe(input: unknown): { recipe?: Recipe; errors: strin
     errors,
     recipe: {
       id: (word(input.id, 60) ?? 'custom').replace(/[^\p{L}\p{N}_-]+/gu, '-') || 'custom', name: word(input.name, 60) || 'Ornament', zh: word(input.zh, 16) ?? '', meaning: word(input.meaning, 240) ?? '',
+      ...(word(input.zhName, 60) ? { zhName: word(input.zhName, 60) } : {}), ...(word(input.zhMeaning, 240) ? { zhMeaning: word(input.zhMeaning, 240) } : {}),
       blessing: BLESS.includes(input.blessing as Blessing) ? (input.blessing as Blessing) : 'joy', colors, parts,
       ...(stretch ? { stretch } : {}), ...(twist ? { twist } : {}), ...(loop !== undefined ? { loop } : {}),
       ...(Array.isArray(input.tags) ? { tags: input.tags.filter((t): t is string => typeof t === 'string').slice(0, 24).map((t) => t.slice(0, 30)) } : {}),

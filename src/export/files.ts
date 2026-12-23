@@ -1,5 +1,6 @@
 /** STL, 3MF and a zip of the whole tree. Printers want Z up, so everything is stood up on the way out. */
 import { strToU8, zipSync } from 'fflate';
+import { tr } from '../i18n';
 import type { MeshData, PrintReport } from '../sdf/types';
 
 export function toSTL(m: MeshData, title = 'Huat Tree'): Uint8Array<ArrayBuffer> {
@@ -51,11 +52,11 @@ export interface Check { ok: boolean; label: string; detail: string }
 export function printChecks(r: PrintReport, flatBase = false): { score: number; checks: Check[] } {
   const lean = r.size[1] / Math.sqrt(Math.max(r.baseAreaMm2, 1)), stands = r.baseAreaMm2 > 30 && lean < 9;
   const checks: Check[] = [
-    { ok: r.watertight, label: 'Watertight', detail: r.watertight ? 'No holes in the surface' : `${r.openEdges} open edges` },
-    { ok: r.solids === 1, label: 'One piece', detail: r.solids === 1 ? 'Nothing will fall off' : `${r.solids} loose pieces` },
-    { ok: r.thinnestMm >= 0.8, label: 'Thick enough', detail: `Thinnest part is about ${r.thinnestMm.toFixed(1)} mm` },
-    { ok: stands, label: 'Stands on the bed', detail: stands ? `${Math.round(r.baseAreaMm2)} mm² touches down` : flatBase ? 'Little touches down, so print with a brim' : 'Turn on flat base, or print with a brim' },
-    { ok: r.overhangPct < 9, label: 'Overhangs', detail: r.overhangPct < 9 ? 'Few steep undersides' : `${Math.round(r.overhangPct)}% is steeper than 45°, so use tree supports` },
+    { ok: r.watertight, label: tr('Watertight', '密封性'), detail: r.watertight ? tr('No holes in the surface', '表面没有破洞') : tr(`${r.openEdges} open edges`, `有 ${r.openEdges} 条破边`) },
+    { ok: r.solids === 1, label: tr('One piece', '完整度'), detail: r.solids === 1 ? tr('Nothing will fall off', '不会掉零件') : tr(`${r.solids} loose pieces`, `散成 ${r.solids} 块`) },
+    { ok: r.thinnestMm >= 0.8, label: tr('Thick enough', '厚度'), detail: tr(`Thinnest part is about ${r.thinnestMm.toFixed(1)} mm`, `最薄处约 ${r.thinnestMm.toFixed(1)} 毫米`) },
+    { ok: stands, label: tr('Stands on the bed', '底面'), detail: stands ? tr(`${Math.round(r.baseAreaMm2)} mm² touches down`, `底部接触 ${Math.round(r.baseAreaMm2)} 平方毫米`) : flatBase ? tr('Little touches down, so print with a brim', '接触面积小，打印时加裙边') : tr('Turn on flat base, or print with a brim', '请打开“平底”，或打印时加裙边') },
+    { ok: r.overhangPct < 9, label: tr('Overhangs', '悬空'), detail: r.overhangPct < 9 ? tr('Few steep undersides', '几乎没有悬空的地方') : tr(`${Math.round(r.overhangPct)}% is steeper than 45°, so use tree supports`, `${Math.round(r.overhangPct)}% 超过 45°，建议加树状支撑`) },
   ];
   const w = [35, 25, 12, 14, 14];
   return { score: Math.round(checks.reduce((s, c, i) => s + (c.ok ? w[i] : i === 4 ? w[i] * Math.max(0, 1 - (r.overhangPct - 9) / 20) : 0), 0)), checks };
