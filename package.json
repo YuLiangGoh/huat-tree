@@ -1,0 +1,50 @@
+{
+  "name": "huat-tree",
+  "version": "1.0.0",
+  "description": "Design a 3D Chinese New Year tree and 3D-print every ornament on it",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "tsc"
+  },
+  "keywords": [
+    "chinese-new-year",
+    "lunar-new-year",
+    "3d-printing",
+    "three-js",
+    "webgl",
+    "sdf",
+    "stl",
+    "3mf",
+    "typescript"
+  ],
+  "author": "YuLiangGoh",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/ma-shan-zheng": "^5.3.2",
+    "@fontsource/noto-serif-sc": "^5.3.2",
+    "fflate": "^0.8.4",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "homepage": "https://yulianggoh.github.io/huat-tree/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YuLiangGoh/huat-tree.git"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

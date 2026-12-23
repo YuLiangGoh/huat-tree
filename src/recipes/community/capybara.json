@@ -1,0 +1,32 @@
+{
+  "id": "capybara",
+  "name": "Hot spring capybara",
+  "zh": "水豚",
+  "meaning": "Nothing bothers it, not even relatives asking when you will marry.",
+  "blessing": "joy",
+  "tags": ["capybara", "hot spring", "onsen", "水豚", "卡皮巴拉"],
+  "colors": { "main": "#a9713f", "wood": "#c98f52", "trim": "#e6ac3d", "water": "#8fd0d8", "orange": "#f28a12", "leaf": "#2f7d3b", "red": "#c9151e", "dark": "#2a1a14" },
+  "parts": [
+    { "shape": "lathe", "points": [[0, -26], [19, -26], [22.5, -8], [22.5, -6], [0, -6]], "color": "wood" },
+    { "shape": "cylinder", "r": 20, "h": 8, "at": [0, -4, 0], "op": "cut", "color": "wood" },
+    { "shape": "cylinder", "r": 20.4, "h": 3, "at": [0, -8.4, 0], "color": "water" },
+    { "shape": "torus", "R": 20, "r": 1.5, "at": [0, -22, 0], "color": "red" },
+    { "shape": "torus", "R": 22, "r": 1.5, "at": [0, -11.5, 0], "color": "red" },
+    { "shape": "ellipsoid", "radii": [13, 11, 13.5], "at": [0, -3, -2], "color": "main" },
+    { "shape": "ellipsoid", "radii": [12, 11.5, 12.5], "at": [0, 8, 0], "op": "blend", "k": 4, "color": "main" },
+    { "shape": "box", "size": [15, 12.5, 14], "round": 5, "at": [0, 6.6, 10], "op": "blend", "k": 4, "color": "main" },
+    { "shape": "ellipsoid", "radii": [5.6, 3.2, 2.2], "at": [0, 10, 16.4], "color": "dark" },
+    { "shape": "capsule", "a": [0, 7, 17], "b": [0, 3.6, 17], "r": 0.8, "r2": 0.8, "color": "dark" },
+    { "shape": "tube", "path": [[-3.6, 2.6, 16.6], [-1.8, 1.8, 17], [0, 3, 17.1], [1.8, 1.8, 17], [3.6, 2.6, 16.6]], "r": 0.7, "smooth": true, "color": "dark" },
+    { "shape": "capsule", "a": [6.6, 13.2, 9.2], "b": [10, 12.4, 6.2], "r": 1.1, "r2": 0.9, "mirror": true, "color": "dark" },
+    { "shape": "ellipsoid", "radii": [3.2, 3, 2.2], "at": [9.2, 18, -2.6], "mirror": true, "color": "main" },
+    { "shape": "ellipsoid", "radii": [1.7, 1.6, 1.4], "at": [9.5, 18.1, -1], "mirror": true, "color": "dark" },
+    { "shape": "ellipsoid", "radii": [2.7, 2.2, 2.4], "at": [9, 5.4, 10], "op": "paint", "mirror": true, "color": "#e58f7b" },
+    { "shape": "ellipsoid", "radii": [3.4, 2.6, 3.4], "at": [7.5, -6.2, 14.4], "mirror": true, "color": "main" },
+    { "shape": "ellipsoid", "radii": [7.2, 6, 7.2], "at": [0, 23.4, 0.5], "color": "orange" },
+    { "shape": "cylinder", "r": 1, "h": 3.4, "at": [0, 29.6, 0.5], "color": "leaf" },
+    { "shape": "ellipsoid", "radii": [4.4, 1.1, 2.2], "at": [4, 29.8, 0.6], "rot": [0, 0, -12], "color": "leaf" },
+    { "shape": "text", "text": "福", "h": 9.5, "depth": 6, "at": [0, -16.8, 20.2], "color": "red" }
+  ],
+  "loop": [0, 30.4, 0.5]
+}

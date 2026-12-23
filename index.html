@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Huat Tree 發樹: design a New Year tree, print every ornament</title>
+    <meta name="description" content="Grow a 3D Chinese New Year tree, describe ornaments in English or Chinese, and download each one ready for a 3D printer. Free and open source." />
+    <meta name="theme-color" content="#c8161d" />
+    <meta property="og:title" content="Huat Tree 發樹" />
+    <meta property="og:description" content="Grow a 3D Chinese New Year tree and 3D-print every ornament on it." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yulianggoh.github.io/huat-tree/" />
+    <meta property="og:image" content="https://yulianggoh.github.io/huat-tree/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="view" tabindex="0" role="img" aria-label="Your New Year tree in 3D. Arrow keys turn it."></canvas>
+      <h1 class="mark"><span lang="zh">發樹</span><b>Huat Tree</b></h1>
+      <div id="overlay"></div>
+    </main>
+    <aside id="panel" aria-label="Design your tree"></aside>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <noscript>Huat Tree draws everything with JavaScript and WebGL, so it needs both switched on.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
