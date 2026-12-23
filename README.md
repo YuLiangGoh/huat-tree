@@ -36,6 +36,10 @@ Free, no account, nothing to install. In Hokkien, *huat* 發 means to prosper. I
 
 **Read it in English or Simplified Chinese.** The page follows your browser's language, and a button in the corner switches. Add `?lang=zh` or `?lang=en` to a link to choose for someone else.
 
+**Use it on a phone.** Pull the calendar up for the controls, or down for more tree. Touch and hold an ornament to move it. You can add the page to your home screen.
+
+![Three phone screens: the tree above its controls, a jade rabbit on the print bed, and fireworks over the tree at night](docs/phone.jpg)
+
 ## The ornaments
 
 ![All 36 ornaments](docs/ornaments.jpg)
@@ -97,6 +101,8 @@ npm run dev
 - **Print checks.** Open edges, loose pieces, thinnest wall, bed contact and overhangs are measured on the mesh you download.
 - **Dates.** New Year comes from the [Hong Kong Observatory's tables](https://www.hko.gov.hk/en/gts/time/conversion.htm) for 1930 to 2060. Chrome has a Chinese calendar built in, but it puts New Year 2027 on 7 February. It is the 6th: the new moon falls about four minutes before midnight in Beijing.
 - **Languages.** Each sentence in the code is written twice, side by side: `tr('Undo', '撤销')`. [`src/i18n.ts`](src/i18n.ts) picks one.
+- **Fonts.** Full Chinese fonts are large, so [`scripts/fonts.py`](scripts/fonts.py) cuts out the characters the app itself uses. The full ones load only when somebody types something else.
+- **Phones.** Only the visible part of the scene is drawn. The tree uses simpler meshes, and the resolution drops if a phone can't keep up. Files for printing keep full detail.
 - **Scene.** [`src/scene`](src/scene) is three.js. The trees, the wall, the porcelain, the lion and every sound are generated in code.
 
 </details>

@@ -1,0 +1,15 @@
+{
+  "name": "Huat Tree 發樹",
+  "short_name": "Huat Tree",
+  "description": "Design a 3D Chinese New Year tree and 3D-print every ornament on it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f0e0",
+  "theme_color": "#c8161d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

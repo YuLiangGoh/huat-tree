@@ -65,7 +65,7 @@ export class Bench {
   drag(dx: number, dy: number) { this.yaw += dx * 0.008; this.vel = dx * 0.25; this.pitch = THREE.MathUtils.clamp(this.pitch + dy * 0.006, -0.02, 1.25); }
   zoomBy(k: number) { this.zoom = THREE.MathUtils.clamp(this.zoom * k, 0.4, 1.9); }
 
-  update(dt: number, w: number, h: number, right: number, bottom: number) {
+  update(dt: number, w: number, h: number, right: number, bottom: number, crop = 0) {
     this.vel = lerp(this.vel, this.printing ? 0.16 : 0.32, 1 - Math.exp(-2 * dt)); this.yaw += this.vel * dt; this.table.rotation.y = this.yaw;
     if (this.layer >= 0) {
       // Slow over the first layers, as a printer does.
@@ -78,7 +78,9 @@ export class Bench {
     } else { this.plane.constant = 1e3; this.head.visible = false; this.hot.intensity = 0; }
     const cam = this.camera, vw = Math.max(80, w - right), vh = Math.max(80, h - bottom), tan = Math.tan((cam.fov * Math.PI) / 360) * (vh / h), half = Math.max(this.size * 0.68, 2.4);
     const dist = Math.max(half / tan, Math.max(this.wide * 0.75, 2.6) / (tan * (vw / vh))) * this.zoom + this.wide * 0.4, ty = this.size * 0.47;
+    // Measured from the ornament: on a phone the camera stands far back, and the haze would swallow it.
+    const fog = this.scene.fog as THREE.Fog; fog.near = Math.max(26, dist + 8); fog.far = fog.near + 32;
     cam.position.set(0, ty + Math.sin(this.pitch) * dist, Math.cos(this.pitch) * dist); cam.lookAt(0, ty, 0);
-    cam.setViewOffset(w, h, right / 2, bottom / 2, w, h); cam.updateProjectionMatrix();
+    cam.setViewOffset(w, h, right / 2, bottom / 2, w, h - crop); cam.updateProjectionMatrix();
   }
 }

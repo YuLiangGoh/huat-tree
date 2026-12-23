@@ -1,6 +1,7 @@
 /** 礼 Giving the tree away: a link, a postcard, or a box of files to print. */
-import { strToU8, zipSync } from 'fflate';
-import { estimate, printChecks, save, toSTL } from '../export/files';
+import { strToU8 } from 'fflate';
+import { touch } from '../device';
+import { Box, estimate, printChecks, save, toSTL } from '../export/files';
 import type { Stage } from '../scene/stage';
 import { encode, type Greeting } from '../state';
 import { printMesh, slug } from './card';
@@ -21,12 +22,17 @@ export function sendTab(store: Store, stage: Stage, preview: () => void) {
   };
   const fields = [field('to', tr('To', '送给'), 40, tr('Ah Ma', '阿嬷')), field('from', tr('From', '落款'), 40, tr('Your name', '你的名字')), field('msg', tr('Message', '贺词'), 240, greeting())];
 
+  const sheet = touch && !!navigator.share;
   const copy = h('button', { type: 'button', class: 'btn solid', onclick: async () => {
     const url = linkFor(store);
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: tr('A New Year tree for you', '送你一棵年树'), url }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
+    if (sheet) { try { await navigator.share({ title: tr('A New Year tree for you', '送你一棵年树'), url }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(url); toast(tr('Link copied. It opens as a red packet.', '链接复制好了，对方打开就是一个红包。')); } catch { fill(fallback, h('label', { class: 'field' }, h('span', {}, tr('Copy this link', '复制这个链接')), h('input', { type: 'text', readOnly: true, value: url, onfocus: (e: Event) => (e.target as HTMLInputElement).select() }))); }
-  } }, icon('link'), tr('Copy the link', '复制链接')), fallback = h('div', {});
-  const pic = h('button', { type: 'button', class: 'btn', onclick: async () => { pic.disabled = true; try { save(await postcard(store, stage), 'huat-tree.png', 'image/png'); toast(tr('Postcard saved.', '明信片保存好了。')); } finally { pic.disabled = false; } } }, icon('image'), tr('Save a postcard', '存成明信片'));
+  } }, icon('link'), sheet ? tr('Share the link', '分享链接') : tr('Copy the link', '复制链接')), fallback = h('div', {});
+  const pic = h('button', { type: 'button', class: 'btn', onclick: async () => { pic.disabled = true; try {
+    const png = await postcard(store, stage), file = new File([png], 'huat-tree.png', { type: 'image/png' });
+    // On a phone the share sheet is the way to Photos and to chats.
+    if (touch && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
+    save(png, 'huat-tree.png'); toast(tr('Postcard saved.', '明信片保存好了。')); } finally { pic.disabled = false; } } }, icon('image'), tr('Save a postcard', '存成明信片'));
 
   const progress = h('p', { class: 'note', role: 'status' }), facts = h('p', { class: 'note' });
   const box = h('button', { type: 'button', class: 'btn solid', onclick: async () => {
@@ -35,22 +41,22 @@ export function sendTab(store: Store, stage: Stage, preview: () => void) {
     try {
       // Identical ornaments share one file; the list says how many of each to print.
       const kinds = new Map<string, typeof hung>(); for (const x of hung) { const k = [x.recipe, x.mm, x.flatBase, x.hollow].join(); kinds.set(k, [...(kinds.get(k) ?? []), x]); }
-      const files: Record<string, Uint8Array> = {}, lines: string[] = [], todo = [...kinds.values()]; let grams = 0, minutes = 0, i = 0;
+      const zip = new Box(), names = new Set<string>(), lines: string[] = [], todo = [...kinds.values()]; let grams = 0, minutes = 0, i = 0;
       const next = async (): Promise<void> => {
         const same = todo.shift(); if (!same) return;
         const x = same[0], r = store.get(x.recipe); if (!r) return next();
         const m = await printMesh(r, x, true); i++; progress.textContent = tr(`Built ${i} of ${kinds.size}…`, `做好了 ${i} / ${kinds.size}…`);
-        const e = estimate(m.report!), c = printChecks(m.report!, x.flatBase); let name = `${slug(r)}-${x.mm}mm${x.hollow ? tr('-hollow', '-空心') : ''}`; while (files[`${name}.stl`]) name += '-b';
-        files[`${name}.stl`] = toSTL(m, r.name); grams += e.grams * same.length; minutes += e.minutes * same.length;
+        const e = estimate(m.report!), c = printChecks(m.report!, x.flatBase); let name = `${slug(r)}-${x.mm}mm${x.hollow ? tr('-hollow', '-空心') : ''}`; while (names.has(name)) name += '-b'; names.add(name);
+        grams += e.grams * same.length; minutes += e.minutes * same.length;
         lines.push(tr(`${same.length} x ${name}.stl   ready ${c.score}/100   ${Math.round(e.grams)} g each`, `${same.length} 个 ${name}.stl   打印指数 ${c.score}/100   每个 ${Math.round(e.grams)} 克`) + c.checks.filter((q) => !q.ok).map((q) => `\n      ${q.label}${tr(': ', '：')}${q.detail}`).join(''));
+        await zip.add(`${name}.stl`, toSTL(m, r.name));
         return next();
       };
-      // Four at a time keeps memory in check.
-      await Promise.all([next(), next(), next(), next()]);
+      // A few at a time keeps memory in check.
+      await Promise.all(Array.from({ length: touch ? 2 : 4 }, next));
       const G = Math.round(grams), H = Math.round(minutes / 60);
-      files[tr('PRINT-LIST.txt', '打印清单.txt')] = strToU8(tr(`Huat Tree print list\n${hung.length} ornaments, about ${G} g of filament and ${H} hours in total.\nEstimates assume PLA, 0.2 mm layers, 2 walls, 15% infill. Your slicer knows better.`, `發樹打印清单\n共 ${hung.length} 件挂饰，大约 ${G} 克耗材，打印 ${H} 小时。\n按 PLA、0.2 毫米层高、2 层外墙、15% 填充估算，以切片软件为准。`) + `\n\n${lines.join('\n')}\n`);
-      progress.textContent = tr('Packing…', '正在打包…'); await new Promise((ok) => setTimeout(ok, 30));
-      save(zipSync(files, { level: 5 }), 'huat-tree-ornaments.zip', 'application/zip'); progress.textContent = tr(`Saved ${kinds.size} models for ${hung.length} ornaments, about ${G} g and ${H} hours of printing.`, `已保存 ${kinds.size} 个模型，对应 ${hung.length} 件挂饰，大约 ${G} 克、${H} 小时。`);
+      await zip.add(tr('PRINT-LIST.txt', '打印清单.txt'), strToU8(tr(`Huat Tree print list\n${hung.length} ornaments, about ${G} g of filament and ${H} hours in total.\nEstimates assume PLA, 0.2 mm layers, 2 walls, 15% infill. Your slicer knows better.`, `發樹打印清单\n共 ${hung.length} 件挂饰，大约 ${G} 克耗材，打印 ${H} 小时。\n按 PLA、0.2 毫米层高、2 层外墙、15% 填充估算，以切片软件为准。`) + `\n\n${lines.join('\n')}\n`));
+      save(await zip.close(), 'huat-tree-ornaments.zip'); progress.textContent = tr(`Saved ${kinds.size} models for ${hung.length} ornaments, about ${G} g and ${H} hours of printing.`, `已保存 ${kinds.size} 个模型，对应 ${hung.length} 件挂饰，大约 ${G} 克、${H} 小时。`);
     } catch (e) { progress.textContent = tr(`Could not finish the box: ${(e as Error).message}`, `没能打包完：${(e as Error).message}`); } finally { box.disabled = false; }
   } }, icon('save'), tr('Download every ornament', '下载全部挂饰'));
 

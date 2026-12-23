@@ -1,5 +1,5 @@
 /** STL, 3MF and a zip of the whole tree. Printers want Z up, so everything is stood up on the way out. */
-import { strToU8, zipSync } from 'fflate';
+import { strToU8, Zip, ZipDeflate, zipSync } from 'fflate';
 import { tr } from '../i18n';
 import type { MeshData, PrintReport } from '../sdf/types';
 
@@ -40,6 +40,22 @@ export function to3MF(m: MeshData, title: string, hex: string[]): Uint8Array<Arr
 export function save(data: Uint8Array<ArrayBuffer> | Blob, name: string, type = 'application/octet-stream') {
   const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })), a = document.createElement('a');
   a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+
+/** A zip built one file at a time. Holding every model at once would run a phone out of memory. */
+export class Box {
+  private parts: Uint8Array<ArrayBuffer>[] = [];
+  private zip = new Zip((e, part) => { if (e) throw e; this.parts.push(part as Uint8Array<ArrayBuffer>); });
+  private last: Promise<void> = Promise.resolve();
+  /** Resolves once the file is packed and its data can be let go. */
+  add(name: string, data: Uint8Array): Promise<void> {
+    return (this.last = this.last.then(async () => {
+      const f = new ZipDeflate(name, { level: 5 }), STEP = 1 << 20; this.zip.add(f);
+      // In slices, so the page stays responsive.
+      for (let i = 0; i === 0 || i < data.length; i += STEP) { f.push(data.subarray(i, i + STEP), i + STEP >= data.length); await new Promise((ok) => setTimeout(ok)); }
+    }));
+  }
+  async close(): Promise<Blob> { await this.last; this.zip.end(); return new Blob(this.parts, { type: 'application/zip' }); }
 }
 
 /** Rough figures for 0.2 mm layers, two walls and 15% infill in PLA. */

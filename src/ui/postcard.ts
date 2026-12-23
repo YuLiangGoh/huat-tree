@@ -1,5 +1,6 @@
 /** A 1600 × 2000 picture of the tree with your greeting under it. */
 import type { Stage } from '../scene/stage';
+import { loadGlyphs } from '../sdf/glyph';
 import { tr } from '../i18n';
 import { greeting } from './packet';
 import { thisYear, type Store } from './store';
@@ -14,9 +15,9 @@ function wrap(g: CanvasRenderingContext2D, text: string, width: number): string[
 
 export async function postcard(store: Store, stage: Stage): Promise<Blob> {
   const W = 1600, H = 2000, PIC = 1480, { greeting: v } = store.state, y = thisYear(), msg = v.msg || greeting(), to = v.to && tr(`To ${v.to}`, `给 ${v.to}`), from = v.from && tr(`From ${v.from}`, `${v.from} 敬贺`);
-  await Promise.all([document.fonts.load('120px "Ma Shan Zheng"', y.zh + '发樹恭喜财'), document.fonts.load('900 40px "Noto Serif SC"', msg + to + from + y.ganzhi + '年'), document.fonts.load('600 40px "Archivo Variable"')]);
+  await Promise.all([loadGlyphs(y.zh), loadGlyphs(msg + to + from + y.ganzhi + '年', 'serif'), document.fonts.load('600 40px "Huat Sans"')]);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d')!, brush = '"Ma Shan Zheng"', serif = '"Archivo Variable", "Noto Serif SC"';
+  const g = cv.getContext('2d')!, brush = '"Huat Brush", "Ma Shan Zheng", "Huat Serif"', serif = '"Huat Sans", "Archivo Variable", "Huat Serif", "Noto Serif SC"';
   g.fillStyle = '#f7f0e0'; g.fillRect(0, 0, W, H);
   g.drawImage(stage.capture(W - 120, PIC - 60), 60, 60);
   g.fillStyle = '#c8161d'; g.textBaseline = 'alphabetic';

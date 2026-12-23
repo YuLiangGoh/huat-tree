@@ -1,6 +1,8 @@
-import './fonts.css';
+import './fonts/core.css';
 import './style.css';
 import { lights } from './culture/luck';
+import { SHEET } from './device';
+import { fontsFor } from './fonts';
 import { isZh, remember, tr } from './i18n';
 import { Stage } from './scene/stage';
 import { decode, encode, load, save, starter } from './state';
@@ -10,6 +12,7 @@ import { button, fill, h, icon, toast, zh } from './ui/dom';
 import { ornamentsTab } from './ui/ornaments-tab';
 import { openPacket } from './ui/packet';
 import { sendTab } from './ui/send-tab';
+import { bottomSheet } from './ui/sheet';
 import { Store, thisYear } from './ui/store';
 import { treeTab } from './ui/tree-tab';
 
@@ -18,7 +21,7 @@ const body = document.body, panel = $('panel'), overlay = $('overlay'), canvas =
 document.documentElement.lang = tr('en', 'zh-Hans');
 document.title = tr('Huat Tree 發樹: design a New Year tree, print every ornament', '發樹 Huat Tree：设计一棵年树，把挂饰都打印出来');
 canvas.setAttribute('aria-label', tr('Your New Year tree in 3D. Arrow keys turn it.', '你的 3D 年树，按左右方向键转动。')); panel.setAttribute('aria-label', tr('Design your tree', '设计你的树'));
-const narrow = matchMedia('(max-width: 860px)'), year = thisYear();
+const narrow = matchMedia(SHEET), year = thisYear();
 
 // `#t=` is a gift and opens as a red packet. `#e=` is that same tree after you changed it.
 const [, how, code] = location.hash.match(/^#([te])=(.+)$/) ?? [], shared = code ? decode(code) : null, own = load();
@@ -34,8 +37,7 @@ try { stage = new Stage(canvas); } catch (e) {
 
 // ---------- Panel ----------
 
-const page = h('div', { class: 'page' }), sheet = h('button', { type: 'button', class: 'sheet', 'aria-label': tr('Show more or less of the panel', '展开或收起面板'), onclick: () => { body.classList.toggle('low'); layout(); } });
-panel.append(sheet, page);
+const page = h('div', { class: 'page' }), sheet = bottomSheet(panel, page, () => layout());
 
 const head = almanac(store);
 const tabs = [
@@ -56,7 +58,7 @@ function open(id: string) {
   tabs.forEach((t, i) => { const on = t.id === id; tabButtons[i].setAttribute('aria-selected', String(on)); tabButtons[i].tabIndex = on ? 0 : -1; panes[i].hidden = !on; });
   if (page.scrollTop > bar.offsetTop) page.scrollTop = bar.offsetTop;
 }
-open(tab); page.append(home);
+open(tab); page.append(home); sheet.handle(head.el);
 
 let shown: { id: string; view: ReturnType<typeof card> } | null = null, scroll = 0;
 function route() {
@@ -66,7 +68,7 @@ function route() {
   shown?.view.dispose(); shown = null;
   if (id) {
     const view = card(store, stage, id, fresh, () => { store.select(null); }); fresh = [];
-    shown = { id, view }; page.replaceChildren(view.el); page.scrollTop = 0; body.classList.remove('low');
+    shown = { id, view }; page.replaceChildren(view.el); page.scrollTop = 0; sheet.rest();
     if (document.activeElement !== canvas) view.focus();
   } else { page.replaceChildren(home); page.scrollTop = scroll; }
   stage.select(id); layout();
@@ -131,7 +133,10 @@ const packet = (s: { greeting: typeof store.state.greeting }) => openPacket(s.gr
 
 function layout() {
   const cinema = body.classList.contains('cinema');
-  if (narrow.matches) stage.setInset(0, cinema ? 0 : panel.offsetHeight + 34); else stage.setInset(cinema ? 0 : panel.offsetWidth + 18, 0);
+  if (!narrow.matches) { stage.asleep = false; return stage.setInset(cinema ? 0 : innerWidth - panel.offsetLeft, 0); }
+  // Pulled right up, the sheet hides the tree: leave the camera where it is and stop drawing.
+  const covers = Math.min(sheet.height(), innerHeight * 0.5);
+  stage.setInset(0, cinema ? 0 : covers + 34, cinema || sheet.dragging ? 0 : covers - 18); stage.asleep = !cinema && sheet.covering();
 }
 new ResizeObserver(layout).observe(panel); narrow.addEventListener('change', layout);
 
@@ -141,6 +146,7 @@ function sync() {
   body.classList.toggle('night', s.night);
   undo.disabled = !store.canUndo;
   fill(night, icon(s.night ? 'sun' : 'moon')); night.setAttribute('aria-label', s.night ? tr('Switch to day', '切换到白天') : tr('Switch to night', '切换到夜晚')); night.title = s.night ? tr('Day', '白天') : tr('Night', '夜晚');
+  fontsFor(JSON.stringify([s.couplet, s.greeting, s.custom.map((r) => [r.name, r.zhName, r.zh, r.zhMeaning])]));
   route(); head.sync(); for (const t of tabs) t.view.sync(); shown?.view.sync();
 }
 store.on(sync);
@@ -155,6 +161,9 @@ addEventListener('keydown', (e) => {
   if (e.target === canvas && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); stage.turn(e.key === 'ArrowLeft' ? -0.4 : 0.4); }
 });
 addEventListener('hashchange', () => location.reload());
+// Phones drop a page they need the memory of without warning, and the graphics context even sooner.
+document.addEventListener('visibilitychange', () => { if (document.hidden) store.flush(); });
+canvas.addEventListener('webglcontextrestored', () => { store.flush(); location.reload(); });
 
 if (import.meta.env.DEV) Object.assign(window, { stage, store });
 sync(); layout();

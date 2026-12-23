@@ -4,8 +4,9 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { DETAIL, touch } from '../device';
 import { byId } from '../recipes';
-import { mesh as buildMesh } from '../sdf/pool';
+import { mesh as buildMesh, meshing } from '../sdf/pool';
 import type { MeshData, Recipe } from '../sdf/types';
 import { recipeOf, type Hung, type TreeState } from '../state';
 import { Sound } from './audio';
@@ -87,6 +88,22 @@ export class Stage {
   private idle = 0;
   private state!: TreeState;
   private capturing = false;
+  /** The whole stage in CSS pixels. The canvas is `crop` shorter: what the sheet covers is not drawn. */
+  private w = 0;
+  private h = 0;
+  private crop = 0;
+  private cropTo = 0;
+  private resized = true;
+  /** Phones draw at 60 frames a second while something is happening, and at 30 when only the wind is. */
+  private busyUntil = 0;
+  private drawn = 0;
+  private frames = 0;
+  private sharp = 1;
+  private pace: number[] = [];
+  private slowest = 0;
+  private settled = !touch;
+  /** Set while the stage is covered, so that nothing is drawn. */
+  asleep = false;
   inspecting = false;
 
   onSelect: (id: string | null) => void = () => {};
@@ -104,7 +121,7 @@ export class Stage {
     this.bench = new Bench(this.envs[0]);
 
     const s = this.sun;
-    s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -0.0004; s.shadow.normalBias = 0.03; s.shadow.radius = 5;
+    s.castShadow = true; s.shadow.mapSize.setScalar(touch ? 1024 : 2048); s.shadow.bias = -0.0004; s.shadow.normalBias = 0.03; s.shadow.radius = touch ? 2.5 : 5;
     Object.assign(s.shadow.camera, { left: -13, right: 13, top: 14, bottom: -9, near: 4, far: 48 });
     s.position.set(-10, 17, 15); s.target.position.set(0, 4.5, -2);
     this.scene.add(s, s.target, this.hemi, this.yard.group, this.spin, this.crackers.group, this.fireworks.points, this.lion.group);
@@ -137,14 +154,15 @@ export class Stage {
     this.fireworks.onBurst = (c, x) => { this.yard.flash.color.copy(c); this.yard.flash.intensity = 30; this.yard.flash.position.set(x * 0.5, 9, -3); this.sound.boom(x / 10); };
     this.lion.onBeat = (n) => { this.lion.beat = this.sound.drum(n); };
     void this.dressSet();
-    new ResizeObserver(() => this.resize()).observe(canvas.parentElement!);
-    this.resize();
-    r.setAnimationLoop(() => this.frame());
+    new ResizeObserver(() => { this.resized = true; this.stir(1); }).observe(canvas.parentElement!);
+    this.stir(6);
+    r.shadowMap.autoUpdate = !touch;
+    r.setAnimationLoop(() => this.tick());
   }
 
   private async dressSet() {
     const lantern = byId.get('lantern')!, lion = byId.get('lion')!;
-    const [a, b] = await Promise.all([buildMesh(lantern, { voxel: 0.9 }, 1), buildMesh(lion, { voxel: 0.75, loop: false }, 0)]);
+    const [a, b] = await Promise.all([buildMesh(lantern, { voxel: DETAIL * 0.95 }, 1), buildMesh(lion, { voxel: DETAIL * 0.8, loop: false }, -1)]);
     const g = geometryOf(a); paintGeometry(g, a, lantern.colors, 'original', 'glow');
     for (const l of this.lanterns) { const m = new THREE.Mesh(g, finishMaterial('glow')); m.scale.setScalar(0.034); m.position.y = -a.hook[1] * 0.034; m.castShadow = true; l.add(m); }
     this.lion.dress(b, lion.colors);
@@ -153,6 +171,7 @@ export class Stage {
   // ---------- State ----------
 
   apply(s: TreeState, lights: number) {
+    this.stir(3);
     const first = !this.state;
     this.state = s;
     const key = `${s.species}/${s.heightCm}`;
@@ -175,7 +194,7 @@ export class Stage {
     if (this.topper) this.topper.id = '';
   }
   /** Grow the tree from bare pot to full canopy. */
-  regrow() { if (reduced.matches || this.capturing) { this.grow = 1; uniforms.uGrow.value = 1; } else { this.grow = 0; uniforms.uGrow.value = 0; for (const b of this.baubles.values()) b.born = -1; } }
+  regrow() { this.stir(5); if (reduced.matches || this.capturing) { this.grow = 1; uniforms.uGrow.value = 1; } else { this.grow = 0; uniforms.uGrow.value = 0; for (const b of this.baubles.values()) b.born = -1; } }
 
   private syncBaubles(s: TreeState) {
     const keep = new Set(s.hung.map((h) => h.id));
@@ -197,11 +216,12 @@ export class Stage {
     }
   }
   private async skin(b: Bauble, recipe: Recipe, key: string) {
-    const m = await buildMesh(recipe, { voxel: 0.95 }, 2);
+    const m = await buildMesh(recipe, { voxel: DETAIL }, 2);
     if (b.key !== key) return;
     b.mesh = m;
     b.holder.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     b.holder.clear();
+    this.stir(2);
     const g = geometryOf(m); paintGeometry(g, m, recipe.colors, b.data.colorway, b.data.finish);
     const o = new THREE.Mesh(g, finishMaterial(b.data.finish)); o.castShadow = o.receiveShadow = true;
     b.holder.add(o);
@@ -239,7 +259,7 @@ export class Stage {
     const g = new THREE.Group(); this.topper = { id, g };
     const recipe = id ? recipeOf(s, id) : undefined;
     if (!recipe) return;
-    const m = await buildMesh(recipe, { voxel: 0.8, loop: false }, 2);
+    const m = await buildMesh(recipe, { voxel: DETAIL * 0.85, loop: false }, 2);
     if (this.topper.g !== g) return;
     const geo = geometryOf(m); paintGeometry(geo, m, recipe.colors, 'original', 'porcelain');
     const o = new THREE.Mesh(geo, finishMaterial('porcelain')); o.castShadow = true;
@@ -253,50 +273,56 @@ export class Stage {
     const el = this.canvas, live = new Map<number, { x: number; y: number }>();
     // clientX rather than offsetX, which some browsers scale wrongly when zoomed.
     const at = (e: PointerEvent) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-    let start = { x: 0, y: 0 }, moved = false, drag: Bauble | null = null, pinch = 0, last = 0;
+    let start = { x: 0, y: 0 }, moved = false, hit: Bauble | null = null, drag: Bauble | null = null, hold = 0, pinch = 0, last = 0;
     el.addEventListener('pointerdown', (e) => {
       el.setPointerCapture(e.pointerId); live.set(e.pointerId, at(e));
       start = at(e); moved = false; this.yawTo = null; this.idle = 0;
-      drag = this.inspecting ? null : this.pick(at(e).x, at(e).y); last = performance.now(); this.yawV = 0;
-      if (live.size === 2) { const [a, b] = [...live.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); drag = null; }
+      hit = this.inspecting ? null : this.pick(at(e).x, at(e).y, e.pointerType !== 'mouse'); last = performance.now(); this.yawV = 0; this.stir(4);
+      // A finger covers several ornaments, so a swipe turns the tree. To move one, pick it first or hold it.
+      const it = hit; drag = it && (e.pointerType === 'mouse' || it.data.id === this.selected) ? it : null; clearTimeout(hold);
+      if (it && !drag) hold = window.setTimeout(() => { drag = it; it.vel.x += 3; this.stir(4); navigator.vibrate?.(12); }, 380);
+      if (live.size === 2) { const [a, b] = [...live.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); hit = drag = null; clearTimeout(hold); }
     });
     el.addEventListener('pointermove', (e) => {
       const p = live.get(e.pointerId);
       if (!p) { if (e.pointerType === 'mouse' && !this.inspecting) el.style.cursor = this.pick(at(e).x, at(e).y) ? 'pointer' : 'grab'; return; }
-      const dx = at(e).x - p.x, dy = at(e).y - p.y; p.x = at(e).x; p.y = at(e).y; this.idle = 0;
+      const dx = at(e).x - p.x, dy = at(e).y - p.y; p.x = at(e).x; p.y = at(e).y; this.idle = 0; this.stir(3);
       if (live.size === 2) { const [a, b] = [...live.values()], d = Math.hypot(a.x - b.x, a.y - b.y); this.zoomBy(pinch / d); pinch = d; moved = true; return; }
-      if (!moved && Math.hypot(at(e).x - start.x, at(e).y - start.y) < 5) return;
-      moved = true; el.style.cursor = 'grabbing';
+      if (!moved && Math.hypot(at(e).x - start.x, at(e).y - start.y) < (e.pointerType === 'mouse' ? 5 : 9)) return;
+      moved = true; clearTimeout(hold); el.style.cursor = 'grabbing';
       if (this.inspecting) return this.bench.drag(dx, dy);
       if (drag) return this.dragTo(drag, at(e).x, at(e).y);
-      const k = 5.2 / el.clientHeight, now = performance.now(); this.yaw += dx * k; this.yawV = (dx * k) / Math.max(0.008, (now - last) / 1000); last = now;
+      const k = 5.2 / Math.min(this.h, 1.6 * this.w), now = performance.now(); this.yaw += dx * k; this.yawV = (dx * k) / Math.max(0.008, (now - last) / 1000); last = now;
       this.pitchTo = THREE.MathUtils.clamp(this.pitchTo + dy * 0.0028, -0.04, 0.62);
     });
     const up = (e: PointerEvent) => {
       if (!live.delete(e.pointerId)) return;
+      clearTimeout(hold);
       el.style.cursor = 'grab';
       if (performance.now() - last > 90) this.yawV = 0;
       if (drag && moved) this.onMove(drag.data.id, drag.data.t, drag.data.a);
-      else if (!moved && !this.inspecting && e.type === 'pointerup') this.onSelect(drag?.data.id ?? null);
-      drag = null;
+      else if (!moved && !this.inspecting && e.type === 'pointerup') this.onSelect(hit?.data.id ?? null);
+      hit = drag = null;
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('wheel', (e) => { e.preventDefault(); this.idle = 0; this.zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+    el.addEventListener('wheel', (e) => { e.preventDefault(); this.idle = 0; this.stir(2); this.zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
   }
   private zoomBy(k: number) { if (this.inspecting) this.bench.zoomBy(k); else this.zoomTo = THREE.MathUtils.clamp(this.zoomTo * k, 0.36, 1.25); }
-  turn(by: number) { if (this.inspecting) this.bench.drag(by * 120, 0); else { this.yawTo = (this.yawTo ?? this.yaw) + by; this.idle = 0; } }
+  turn(by: number) { this.stir(3); if (this.inspecting) this.bench.drag(by * 120, 0); else { this.yawTo = (this.yawTo ?? this.yaw) + by; this.idle = 0; } }
 
   private toScreen(v: THREE.Vector3) { v.project(this.camera); return { x: (v.x * 0.5 + 0.5) * this.canvas.clientWidth, y: (0.5 - v.y * 0.5) * this.canvas.clientHeight }; }
   private centre(b: Bauble) { return b.swing.localToWorld(new THREE.Vector3(0, -b.radius * 0.95, 0)); }
-  private pick(x: number, y: number): Bauble | null {
+  private pick(x: number, y: number, finger = false): Bauble | null {
     let best: Bauble | null = null, bd = Infinity;
-    const pxPer = this.canvas.clientHeight / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
+    const pxPer = this.h / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
     for (const b of this.baubles.values()) {
       if (!b.mesh) continue;
       const c = this.centre(b), dist = c.distanceTo(this.camera.position), out = b.root.getWorldPosition(new THREE.Vector3()).setY(0).normalize();
       if (out.dot(this.camera.position.clone().setY(0).normalize()) < -0.12) continue;
-      const R = Math.max(15, (b.radius * pxPer) / dist), p = this.toScreen(c), d = Math.hypot(p.x - x, p.y - y);
-      if (d < R && dist < bd) { bd = dist; best = b; }
+      const own = Math.max(finger ? 10 : 15, (b.radius * pxPer) / dist), p = this.toScreen(c), d = Math.hypot(p.x - x, p.y - y);
+      // The front one of those really touched, or failing that, the nearest within a fingertip.
+      const rank = d < own ? dist : finger && d < 28 ? 1000 + d : Infinity;
+      if (rank < bd) { bd = rank; best = b; }
     }
     return best;
   }
@@ -313,6 +339,7 @@ export class Stage {
   }
 
   select(id: string | null, face = true) {
+    this.stir(3);
     this.selected = id;
     const b = id ? this.baubles.get(id) : undefined;
     if (b && face) { const a = b.mesh ? b.root.rotation.y : b.data.a, now = this.yaw; let d = -a - now; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > 0.55) this.yawTo = now + d; }
@@ -320,11 +347,17 @@ export class Stage {
 
   // ---------- Show ----------
 
-  setInset(right: number, bottom: number) { this.inset = { right, bottom }; }
+  /** How much of the stage the panel covers, and how many rows at the bottom it hides completely. */
+  setInset(right: number, bottom: number, hidden = 0) {
+    if (Math.abs(right - this.inset.right) + Math.abs(bottom - this.inset.bottom) > 1) this.stir(1.5);
+    this.inset = { right, bottom }; this.cropTo = Math.max(0, Math.floor(hidden));
+    // Uncover at once; cover up only when the camera has finished moving.
+    if (this.cropTo < this.crop) { this.crop = this.cropTo; this.resized = true; }
+  }
   get celebrating() { return this.crackers.busy || this.lion.dancing; }
   /** The strip of open sky above the roof once the camera has pulled back, at the fireworks' distance. */
   private sky(z: number) {
-    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, tan = Math.tan((this.camera.fov * Math.PI) / 360), D = this.fit(w, h, tan) * WIDE, y0 = 5.55, half = D * tan, eye = y0 + Math.sin(0.07) * D;
+    const { w, h } = this, tan = Math.tan((this.camera.fov * Math.PI) / 360), D = this.fit(w, h, tan) * WIDE, y0 = 5.55 + this.headroom(h), half = D * tan, eye = y0 + Math.sin(0.07) * D;
     const at = (y: number, d: number) => eye + ((y - eye) * (D - z)) / d;
     return { half: (D - z) * tan * (w / h), low: at(14.3, D + 7), high: at(2 * half - 2.5, D) };
   }
@@ -351,29 +384,58 @@ export class Stage {
     await wait(2.8);
     this.liftTo = 0; await wait(1);
   }
-  burstAt(id: string) { const b = this.baubles.get(id); if (b) this.crackers.confetti(this.centre(b), 26, 0.55); }
+  burstAt(id: string) { this.stir(4); const b = this.baubles.get(id); if (b) this.crackers.confetti(this.centre(b), 26, 0.55); }
 
   /** Red and gold paper from above, for opening a red packet. */
-  shower() { if (!reduced.matches) for (const x of [-4, 0, 4]) this.crackers.confetti(new THREE.Vector3(x, 10.5, 4), 60, 1.6); }
+  shower() { this.stir(6); if (!reduced.matches) for (const x of [-4, 0, 4]) this.crackers.confetti(new THREE.Vector3(x, 10.5, 4), 60, 1.6); }
 
   // ---------- Frame ----------
 
+  /** Something is moving: draw smoothly for the next few seconds. */
+  private stir(seconds: number) { this.busyUntil = Math.max(this.busyUntil, performance.now() + seconds * 1000); }
+  private tick() {
+    if (this.asleep) return;
+    if (!touch) return this.frame();
+    const now = performance.now(), gap = now - this.drawn;
+    if (this.celebrating || this.lift > 0.01 || (this.inspecting && this.bench.printing)) this.stir(1);
+    const lively = now < this.busyUntil;
+    if (!this.resized && gap < (lively ? 10 : 27)) return;
+    this.drawn = now;
+    if (!this.settled && lively && gap < 200 && !this.resized && !meshing()) this.keepUp(gap);
+    // Shadows sway slowly enough to be redrawn every other time.
+    this.renderer.shadowMap.needsUpdate = this.frames++ % 2 === 0;
+    this.frame();
+  }
+  /** Lowers the resolution on phones that can't hold about 42 frames a second. */
+  private keepUp(gap: number) {
+    if (this.pace.push(gap) < 50) return;
+    const typical = this.pace.sort((a, b) => a - b)[25]; this.pace = [];
+    if (typical < 24) return;
+    // No faster after the last step: something else sets the pace, such as low power mode. Go back up.
+    if (this.slowest && typical > this.slowest * 0.92) { this.sharp = Math.min(1, this.sharp / 0.8); this.settled = true; }
+    else { this.slowest = typical; this.sharp *= 0.8; this.settled = this.sharp < 0.55; }
+    this.resized = true;
+  }
+
   private resize() {
     const w = this.canvas.parentElement!.clientWidth, h = this.canvas.parentElement!.clientHeight; if (!w || !h) return;
-    this.setSize(w, h, Math.min(devicePixelRatio, w * h > 1_600_000 ? 1.5 : 2));
+    this.w = w; this.h = h; this.resized = false; this.canvas.style.height = `${h - this.crop}px`;
+    this.setSize(w, h, Math.min(devicePixelRatio, w * h > 1_600_000 ? 1.5 : 2) * this.sharp, this.crop);
   }
-  private setSize(w: number, h: number, dpr: number) {
-    this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false);
-    this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); this.bloom.setSize((w * dpr) / 2, (h * dpr) / 2);
+  private setSize(w: number, h: number, dpr: number, crop = 0) {
+    this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h - crop, false);
+    this.composer.setPixelRatio(dpr); this.composer.setSize(w, h - crop); this.bloom.setSize((w * dpr) / 2, ((h - crop) * dpr) / 2);
     this.camera.aspect = w / h; this.bench.camera.aspect = w / h;
     for (const f of [this.crackers, this.fireworks]) f.setPixelRatio(h * dpr);
   }
+  /** On a short stage the buttons cover the floor, so show less of it and all of the banner. */
+  private headroom(h: number) { return 0.45 * (1 - THREE.MathUtils.smoothstep(h, 500, 800)); }
   /** Far enough back for the tree, and on wide screens the gate, to fit. */
-  private fit(w: number, h: number, tan: number) { const aspect = w / h; return Math.max(6.45 / tan, (aspect < 0.95 ? 4.15 : 5.2) / (tan * aspect)); }
-  private frameCamera(w: number, h: number, right: number, bottom: number) {
+  private fit(w: number, h: number, tan: number) { const aspect = w / h; return Math.max((6.45 + this.headroom(h)) / tan, (aspect < 0.95 ? 4.15 : 5.2) / (tan * aspect)); }
+  private frameCamera(w: number, h: number, right: number, bottom: number, crop = 0) {
     const cam = this.camera, vw = Math.max(80, w - right), vh = Math.max(80, h - bottom);
     const tan = Math.tan((cam.fov * Math.PI) / 360) * (vh / h);
-    const dist = this.fit(vw, vh, tan) * this.zoom * lerp(1, WIDE, this.lift), ty = lerp(4.2, 5.55, THREE.MathUtils.smoothstep(this.zoom, 0.36, 1));
+    const dist = this.fit(vw, vh, tan) * this.zoom * lerp(1, WIDE, this.lift), ty = lerp(4.2, 5.55 + this.headroom(vh), THREE.MathUtils.smoothstep(this.zoom, 0.36, 1));
     const sh = reduced.matches ? 0 : this.shake * 0.05;
     // Haze is for the hills. Measured from the tree, or a tall phone's distant camera would fade the wall too.
     const fog = this.scene.fog as THREE.Fog; fog.near = Math.max(44, dist + 16); fog.far = fog.near + 76;
@@ -381,13 +443,15 @@ export class Stage {
     cam.lookAt(0, ty, 0);
     // Slide the frame up like a shift lens, so the walls stay upright.
     const half = dist * tan, up = this.lift * Math.max(0, half - ty - 2.5) * (vh / (2 * half));
-    cam.setViewOffset(w, h, right / 2, bottom / 2 - up, w, h);
+    cam.setViewOffset(w, h, right / 2, bottom / 2 - up, w, h - crop);
     cam.updateProjectionMatrix();
   }
 
   private frame() {
     this.clock.update(); const dt = Math.min(0.05, this.clock.getDelta()), t = this.clock.getElapsed();
-    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    if (this.crop < this.cropTo && Math.abs(this.insetNow.bottom - this.inset.bottom) < 1.5) { this.crop = this.cropTo; this.resized = true; }
+    if (this.resized) this.resize();
+    const { w, h } = this;
     const ease = (k: number) => 1 - Math.exp(-k * dt);
     this.insetNow.right = lerp(this.insetNow.right, this.inset.right, ease(7)); this.insetNow.bottom = lerp(this.insetNow.bottom, this.inset.bottom, ease(7));
 
@@ -415,19 +479,21 @@ export class Stage {
       b.tilt.addScaledVector(b.vel, dt).clampLength(0, 0.5);
       b.swing.rotation.set(b.tilt.x, 0, b.tilt.y);
     }
-    const roomy = (w - this.inset.right) / Math.max(1, h - this.inset.bottom) > 1.02 || this.liftTo > 0;
+    const roomy = ((w - this.inset.right) / Math.max(1, h - this.inset.bottom) > 1.02 && h - this.inset.bottom > 440) || this.liftTo > 0;
     this.lanterns.forEach((l, i) => { l.visible = roomy; l.rotation.z = Math.sin(t * 0.8 + i * 2) * 0.035; l.rotation.x = Math.sin(t * 0.63 + i) * 0.03; });
     this.crackers.update(dt); this.fireworks.update(dt); this.lion.update(dt);
 
-    this.frameCamera(w, h, this.insetNow.right, this.insetNow.bottom);
+    this.frameCamera(w, h, this.insetNow.right, this.insetNow.bottom, this.crop);
     const sel = this.selected ? this.baubles.get(this.selected) : undefined;
     this.ring.visible = !!sel?.mesh && !this.inspecting;
     if (sel?.mesh) { this.ring.position.copy(this.centre(sel)); this.ring.quaternion.copy(this.camera.quaternion); this.ring.scale.setScalar(sel.radius * (1.22 + 0.03 * Math.sin(t * 4))); }
     this.draw(dt, w, h);
   }
-  private draw(dt: number, w: number, h: number) {
+  private draw(dt: number, w: number, h: number, crop = this.crop) {
+    // By day the glow is barely there. Phones skip it.
+    this.bloom.enabled = !touch || this.capturing || (this.night > 0.02 && !this.inspecting);
     if (this.inspecting) {
-      this.bench.update(dt, w, h, this.insetNow.right, this.insetNow.bottom);
+      this.bench.update(dt, w, h, this.insetNow.right, this.insetNow.bottom, crop);
       this.pass.scene = this.bench.scene; this.pass.camera = this.bench.camera;
       this.bloom.strength = 0.08; this.bloom.threshold = 1.2; this.renderer.toneMappingExposure = 1;
     } else {
@@ -456,10 +522,10 @@ export class Stage {
     const out = document.createElement('canvas'); out.width = w; out.height = h;
     const keep = [this.pitch, this.zoom, this.inspecting, this.ring.visible, this.lift] as const; this.lift = 0;
     this.capturing = true; this.inspecting = false; this.ring.visible = false; this.pitch = 0.08; this.zoom = 1; uniforms.uGrow.value = 1;
-    this.setSize(w, h, 1); this.frameCamera(w, h, 0, 0); this.draw(0, w, h);
+    this.setSize(w, h, 1); this.frameCamera(w, h, 0, 0); this.renderer.shadowMap.needsUpdate = true; this.draw(0, w, h, 0);
     out.getContext('2d')!.drawImage(this.canvas, 0, 0, w, h);
     [this.pitch, this.zoom, this.inspecting, this.ring.visible, this.lift] = keep; uniforms.uGrow.value = this.grow; this.capturing = false;
-    this.resize();
+    this.resized = true; this.stir(1);
     return out;
   }
   get info() { return { tris: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, gate: GATE.r }; }

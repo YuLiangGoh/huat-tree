@@ -1,15 +1,19 @@
 /** Rasterises text with a canvas and turns it into a signed distance grid (main thread only). */
+import { allFonts, lacks } from '../fonts';
 import { glyphKey, type GlyphField, type GlyphMap, type Part, type Recipe } from './types';
 
 const cache = new Map<string, Promise<GlyphField>>();
 export const FONT = {
-  brush: (px: number) => `400 ${px}px "Ma Shan Zheng", "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", serif`,
-  serif: (px: number) => `900 ${px}px "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", serif`,
+  brush: (px: number) => `400 ${px}px "Huat Brush", "Ma Shan Zheng", "Huat Serif", "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", serif`,
+  serif: (px: number) => `900 ${px}px "Huat Serif", "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", serif`,
 };
 
 export async function loadGlyphs(text: string, font: NonNullable<Part['font']> = 'brush'): Promise<void> {
   if (!text.trim()) return;
-  const wants = font === 'brush' ? ['400 64px "Ma Shan Zheng"', '900 64px "Noto Serif SC"'] : ['900 64px "Noto Serif SC"'];
+  const wants = font === 'brush' ? ['400 64px "Huat Brush"'] : [];
+  if (font === 'serif' || lacks(text, 'brush')) wants.push('900 64px "Huat Serif"');
+  // The brush font has no 發 or 樹 at all. The serif stands in for those.
+  if (lacks(font === 'brush' ? text.replace(/[發樹]/g, '') : text, font)) { await allFonts(); wants.push('400 64px "Ma Shan Zheng"', '900 64px "Noto Serif SC"'); }
   await Promise.all(wants.map((f) => document.fonts.load(f, text).catch(() => [])));
 }
 

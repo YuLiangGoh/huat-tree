@@ -1,10 +1,11 @@
 /** Meshes recipes off the main thread and remembers the results. */
+import { touch } from '../device';
 import { glyphsFor } from './glyph';
 import type { BuildOptions, MeshData, Recipe } from './types';
 
 interface Job { id: number; send: () => void; ok: (m: MeshData) => void; no: (e: Error) => void; rank: number }
 
-const size = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1));
+const size = Math.max(1, Math.min(touch ? 4 : 6, (navigator.hardwareConcurrency || 4) - 1));
 const workers: { w: Worker; job?: Job }[] = [];
 const queue: Job[] = [];
 let next = 0;
@@ -30,6 +31,9 @@ function pump() {
     slot.job.send();
   }
 }
+
+/** True while shapes are still being worked out. */
+export const meshing = () => queue.length > 0 || workers.some((s) => s.job);
 
 const memo = new Map<string, Promise<MeshData>>();
 

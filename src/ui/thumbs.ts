@@ -1,5 +1,6 @@
 /** Small rendered pictures of ornaments, drawn when they scroll into view. */
 import * as THREE from 'three';
+import { DETAIL } from '../device';
 import { studio } from '../scene/env';
 import { finishMaterial, geometryOf, paintGeometry, type Colorway, type FinishId } from '../scene/materials';
 import { mesh } from '../sdf/pool';
@@ -22,7 +23,7 @@ const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isInte
 
 export function thumb(recipe: Recipe, finish: FinishId = 'lacquer', colorway: Colorway = 'original'): HTMLCanvasElement {
   const el = h('canvas', { class: 'thumb', width: PX, height: PX, 'aria-hidden': 'true' });
-  jobs.set(el, () => void mesh(recipe, { voxel: 0.95 }, 0).then((m) => {
+  jobs.set(el, () => void mesh(recipe, { voxel: DETAIL }, 0).then((m) => {
     const { r, scene, cam } = studioKit(), g = geometryOf(m); paintGeometry(g, m, recipe.colors, colorway, finish);
     const o = new THREE.Mesh(g, finishMaterial(finish)); o.rotation.y = -0.38;
     const mid = new THREE.Vector3((m.min[0] + m.max[0]) / 2, (m.min[1] + m.max[1]) / 2, (m.min[2] + m.max[2]) / 2), R = Math.max(Math.hypot(m.max[0] - m.min[0], m.max[2] - m.min[2]) * 0.92, m.max[1] - m.min[1]) / 2;

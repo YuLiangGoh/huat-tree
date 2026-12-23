@@ -32,4 +32,6 @@ npm test        # calendar, prompts, and every ornament's mesh
 
 Every sentence people see is written in both languages, side by side: `tr('Undo', '撤销')`. Add `?lang=zh` to the address to check yours. Better wording in either language is welcome.
 
+New Chinese wording may use characters that the small font files don't have. `npm test` tells you if an ornament or couplet does. To add them, run `pip install fonttools brotli`, then `python3 scripts/fonts.py`. Community ornaments don't need this.
+
 If a date looks wrong to you, please include a source. The table follows the Hong Kong Observatory.
