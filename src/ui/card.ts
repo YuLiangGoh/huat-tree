@@ -11,7 +11,7 @@ import { button, choice, fill, h, icon, slider, toast, toggle, zh } from './dom'
 import type { Store } from './store';
 
 const hours = (m: number) => { const q = Math.max(5, Math.round(m / 5) * 5); return q < 60 ? `${q} min` : `${Math.floor(q / 60)} h${q % 60 ? ` ${q % 60} min` : ''}`; };
-export const slug = (r: Recipe) => r.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ornament';
+export const slug = (r: Recipe) => r.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ornament';
 
 /** The mesh a printer gets: true size, with the options the card offers. */
 export async function printMesh(r: Recipe, x: Hung, fine: boolean): Promise<MeshData> {
